@@ -1,8 +1,7 @@
 # haier-ha-heatpump
 
-**EN (short):** Home Assistant integration for a Haier monoblock air-to-water heat pump (AU082FYCRA(HW), wired controller YR-E27, hydraulic module ATW-A01). An ESP32 with an RS485 transceiver running ESPHome sits on the controller bus, reads the pump's registers and can write setpoints. On top of that: a weather-compensated heating curve, automatic ECO/QUIET/TURBO mode selection, per-zone underfloor heating control with Shelly Gen4 relays, COP and heat estimation. Documentation is in Polish; the protocol notes and tables are language-neutral.
+🇵🇱 **Polski** | 🇬🇧 [English](README.en.md)
 
----
 
 Sterowanie i monitoring pompy ciepła **Haier** z poziomu **Home Assistanta**, bez chmury i bez wymiany sterownika.
 
