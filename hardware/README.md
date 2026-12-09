@@ -23,6 +23,12 @@
 
 ![Schemat połączeń ESP32, modułu RS485 i magistrali](../docs/img/schemat-polaczen.svg)
 
+**Jak wyglądają (rysunki poglądowe):**
+
+![Płytka ESP32](../docs/img/ilustracja-esp32.svg)
+
+![Moduł TTL-RS485](../docs/img/ilustracja-modul-rs485.svg)
+
 **Gdzie kupić (przykłady ofert, to nie reklama):**
 
 - Moduł RS485: [IMZ Moduł konwertera TTL na RS485 – interfejs UART do RS485](https://allegro.pl/oferta/imz-modul-konwertera-ttl-na-rs485-interfejs-uart-do-rs485-17346803118) (niebieska płytka z zaciskiem śrubowym i kabelkiem 4-pin, opisy pinów GND / RXD / TXD / VCC).

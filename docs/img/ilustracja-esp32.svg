@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <rect width="520" height="330" fill="#ffffff"/>
+  <text x="260" y="22" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">Płytka ESP32 38-pin (rysunek poglądowy, widok z góry)</text>
+  <!-- board -->
+  <rect x="150" y="40" width="180" height="270" rx="8" fill="#1d2330" stroke="#0e121b" stroke-width="2"/>
+  <!-- pin rows -->
+  <g fill="#d9b44a"><rect x="136" y="56" width="14" height="6"/><rect x="136" y="76" width="14" height="6"/><rect x="136" y="96" width="14" height="6"/><rect x="136" y="116" width="14" height="6"/><rect x="136" y="136" width="14" height="6"/><rect x="136" y="156" width="14" height="6"/><rect x="136" y="176" width="14" height="6"/><rect x="136" y="196" width="14" height="6"/><rect x="136" y="216" width="14" height="6"/><rect x="136" y="236" width="14" height="6"/><rect x="136" y="256" width="14" height="6"/><rect x="136" y="276" width="14" height="6"/>
+  <rect x="330" y="56" width="14" height="6"/><rect x="330" y="76" width="14" height="6"/><rect x="330" y="96" width="14" height="6"/><rect x="330" y="116" width="14" height="6"/><rect x="330" y="136" width="14" height="6"/><rect x="330" y="156" width="14" height="6"/><rect x="330" y="176" width="14" height="6"/><rect x="330" y="196" width="14" height="6"/><rect x="330" y="216" width="14" height="6"/><rect x="330" y="236" width="14" height="6"/><rect x="330" y="256" width="14" height="6"/><rect x="330" y="276" width="14" height="6"/></g>
+  <!-- ESP module -->
+  <rect x="180" y="50" width="120" height="110" rx="4" fill="#b8bcc4" stroke="#7d828c" stroke-width="2"/>
+  <text x="240" y="100" text-anchor="middle" font-weight="bold" fill="#333" font-size="18">ESP-32</text>
+  <rect x="180" y="50" width="120" height="30" fill="#2b2b2b" opacity="0.8"/>
+  <text x="240" y="70" text-anchor="middle" fill="#ddd" font-size="11">antena (płytka bez miedzi)</text>
+  <rect x="215" y="115" width="26" height="26" fill="#fff" stroke="#333"/><text x="228" y="132" text-anchor="middle" font-size="9" fill="#333">QR</text>
+  <!-- chips -->
+  <rect x="200" y="190" width="40" height="40" fill="#303744" stroke="#555"/><text x="220" y="214" text-anchor="middle" font-size="10" fill="#ddd">CP2102</text>
+  <rect x="255" y="200" width="30" height="26" fill="#303744" stroke="#555"/><text x="270" y="216" text-anchor="middle" font-size="9" fill="#ddd">3,3 V</text>
+  <!-- USB-C -->
+  <rect x="205" y="290" width="70" height="26" rx="8" fill="#c9ced6" stroke="#888" stroke-width="2"/>
+  <text x="240" y="308" text-anchor="middle" font-size="12" fill="#333">USB-C</text>
+  <!-- buttons -->
+  <rect x="165" y="285" width="26" height="20" rx="3" fill="#888"/><text x="178" y="299" text-anchor="middle" font-size="10" fill="#fff">EN</text>
+  <rect x="289" y="285" width="26" height="20" rx="3" fill="#888"/><text x="302" y="299" text-anchor="middle" font-size="10" fill="#fff">BOOT</text>
+  <!-- labels -->
+  <line x1="344" y1="259" x2="400" y2="259" stroke="#c0392b"/><text x="405" y="263" fill="#c0392b">GPIO17 (TX) → RXD modułu</text>
+  <line x1="344" y1="239" x2="400" y2="239" stroke="#2c6fdb"/><text x="405" y="243" fill="#2c6fdb">GPIO16 (RX) → TXD modułu</text>
+  <text x="405" y="283" fill="#444" font-size="11">(piny opisane na płytce jako G16, G17;</text>
+  <text x="405" y="298" fill="#444" font-size="11">ich położenie bywa różne, sprawdź opisy)</text>
+  <line x1="300" y1="80" x2="425" y2="60" stroke="#444"/><text x="428" y="64" fill="#444">moduł ESP-WROOM-32</text>
+  <line x1="240" y1="190" x2="60" y2="190" stroke="#444"/><text x="10" y="186" fill="#444">układ USB</text><text x="10" y="201" fill="#444">(np. CP2102)</text>
+  <text x="260" y="326" text-anchor="middle" font-size="11" fill="#666">Ilustracja własna, nie jest zdjęciem. Rozmieszczenie pinów zależy od producenta płytki.</text>
+</svg>
