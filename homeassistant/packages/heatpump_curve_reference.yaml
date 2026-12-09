@@ -1,0 +1,31 @@
+# Temperatura odniesienia dla krzywej grzewczej.
+# Logika: spośród stref, w których zawór ogrzewania jest teraz OTWARTY (przełącznik "on"),
+# bierzemy NAJWYŻSZĄ temperaturę docelową. Dzięki temu krzywa liczy zasilanie pod strefę
+# o największym zapotrzebowaniu, a nie pod pokoje, które aktualnie nie grzeją.
+# Gdy żaden zawór nie jest otwarty, używana jest ogólna nastawa
+# input_number.krzywa_temperatura_zadana_w_pomieszczeniach (domyślnie 23 °C).
+#
+# DOSTOSUJ listę `z`: pary (przełącznik zaworu strefy, input_number z temperaturą docelową).
+template:
+  - sensor:
+      - name: "Krzywa - temperatura odniesienia"
+        unique_id: krzywa_temperatura_odniesienia
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        state: >
+          {% set z = [
+            ('switch.strefa_1_zawor', 'input_number.strefa_1_temperatura_docelowa'),
+            ('switch.strefa_2_zawor', 'input_number.strefa_2_temperatura_docelowa'),
+            ('switch.strefa_3_zawor', 'input_number.strefa_3_temperatura_docelowa')
+          ] %}
+          {% set ns = namespace(m=none) %}
+          {% for sw, spt in z %}
+            {% if is_state(sw, 'on') %}
+              {% set v = states(spt) | float(none) %}
+              {% if v is not none and (ns.m is none or v > ns.m) %}
+                {% set ns.m = v %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.m if ns.m is not none else states('input_number.krzywa_temperatura_zadana_w_pomieszczeniach') | float(23) }}
