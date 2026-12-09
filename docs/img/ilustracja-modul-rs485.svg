@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <rect width="560" height="300" fill="#ffffff"/>
+  <text x="280" y="22" text-anchor="middle" font-size="16" font-weight="bold" fill="#222">Moduł TTL → RS485 (rysunek poglądowy, widok z góry)</text>
+  <!-- board -->
+  <rect x="120" y="80" width="300" height="140" rx="6" fill="#1e63c9" stroke="#0f3d82" stroke-width="2"/>
+  <!-- 4 pin connector (left) -->
+  <rect x="96" y="105" width="34" height="90" rx="3" fill="#f2f2f2" stroke="#999"/>
+  <g font-size="11" fill="#fff" font-weight="bold"><text x="140" y="120">GND</text><text x="140" y="144">RXD</text><text x="140" y="168">TXD</text><text x="140" y="192">VCC</text></g>
+  <!-- chips -->
+  <rect x="200" y="105" width="80" height="34" fill="#252a33"/><text x="240" y="126" text-anchor="middle" fill="#ccc" font-size="10">układ RS485</text>
+  <rect x="200" y="165" width="60" height="28" fill="#252a33"/><text x="230" y="183" text-anchor="middle" fill="#ccc" font-size="10">sterowanie</text>
+  <!-- LEDs -->
+  <rect x="300" y="100" width="22" height="9" fill="#d8e6ff"/><text x="311" y="125" text-anchor="middle" fill="#fff" font-size="10">TXD</text>
+  <rect x="335" y="100" width="22" height="9" fill="#d8e6ff"/><text x="346" y="125" text-anchor="middle" fill="#fff" font-size="10">RXD</text>
+  <!-- screw terminal (right) -->
+  <rect x="370" y="110" width="70" height="90" rx="4" fill="#0f6fd1" stroke="#073e7a" stroke-width="2"/>
+  <circle cx="395" cy="130" r="11" fill="#bcd3f0" stroke="#073e7a"/><circle cx="395" cy="155" r="11" fill="#bcd3f0" stroke="#073e7a"/><circle cx="395" cy="180" r="11" fill="#bcd3f0" stroke="#073e7a"/>
+  <!-- cable -->
+  <path d="M96 120 C 40 120, 40 70, 20 60" stroke="#222" stroke-width="3" fill="none"/>
+  <path d="M96 140 C 50 140, 50 80, 30 66" stroke="#2c6fdb" stroke-width="3" fill="none"/>
+  <path d="M96 160 C 60 160, 60 90, 40 72" stroke="#e0a800" stroke-width="3" fill="none"/>
+  <path d="M96 180 C 70 180, 70 100, 50 78" stroke="#c0392b" stroke-width="3" fill="none"/>
+  <text x="10" y="50" fill="#444" font-size="11">kabelek 4-pin w zestawie</text>
+  <!-- labels -->
+  <line x1="405" y1="130" x2="470" y2="130" stroke="#444"/><text x="475" y="134" fill="#222">A</text>
+  <line x1="405" y1="155" x2="470" y2="155" stroke="#444"/><text x="475" y="159" fill="#222">B</text>
+  <line x1="405" y1="180" x2="470" y2="180" stroke="#444"/><text x="475" y="184" fill="#222">GND (jeśli jest)</text>
+  <text x="380" y="240" text-anchor="middle" fill="#444" font-size="12">zacisk śrubowy: strona RS485 (magistrala)</text>
+  <text x="130" y="240" text-anchor="middle" fill="#444" font-size="12">wtyk 4-pin: strona TTL (ESP32)</text>
+  <text x="280" y="282" text-anchor="middle" font-size="11" fill="#666">Ilustracja własna, nie jest zdjęciem. Układ opisów zależy od wersji modułu.</text>
+</svg>
