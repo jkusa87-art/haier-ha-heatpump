@@ -48,7 +48,7 @@ Ten projekt dodaje małe urządzenie (**ESP32** z modułem **RS485**), które **
 ### 4.1 Podłączenie sprzętu
 
 1. **Wyłącz zasilanie pompy** bezpiecznikiem, zanim cokolwiek podłączysz do jej magistrali.
-2. Połącz ESP32 z modułem RS485: **RX = GPIO16, TX = GPIO17**, zasilanie 3,3 V/5 V zgodnie z modułem. Ustawienia transmisji to 9600 bps, parzystość EVEN, ale wpisane są już w konfigurację.
+2. Połącz ESP32 z modułem RS485 (w projekcie użyto taniego modułu „TTL na RS485” z automatycznym kierunkiem, opis w [`hardware/README.md`](../hardware/README.md)). Piny łączysz **krzyżowo**: **RXD modułu z TX ESP32 (GPIO17)**, **TXD modułu z RX ESP32 (GPIO16)**, do tego GND i zasilanie VCC zgodnie z opisem modułu. Ustawienia transmisji to 9600 bps, parzystość EVEN, ale wpisane są już w konfigurację.
 3. Podłącz linie **A i B** modułu do magistrali RS485 między pilotem a pompą (te same zaciski co pilot). Dokładne miejsce zależy od instalacji, zob. uwagi w [`hardware/README.md`](../hardware/README.md).
 4. Zasil ESP32 przez USB, włącz pompę.
 

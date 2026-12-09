@@ -16,12 +16,14 @@
 | Część | Uwagi |
 |---|---|
 | ESP32 DevKit (ESP-WROOM-32) | Zasilanie po USB z listwy/zasilacza przy HA |
-| Moduł RS485 (TTL↔RS485) z automatycznym kierunkiem | W konfiguracji brak sterowania DE/RE |
+| Moduł RS485 (TTL↔RS485) z automatycznym kierunkiem, np. **„IMZ Moduł konwertera TTL na RS485 – interfejs UART do RS485”** (niebieska płytka z zaciskiem śrubowym po stronie RS485 i wtykiem 4-pin po stronie TTL, kabelek w zestawie, ok. 10 zł) | W konfiguracji brak sterowania DE/RE, więc moduł musi sam przełączać kierunek. Opisy pinów TTL na płytce: GND, RXD, TXD, VCC |
 | Przewód 2-żyłowy (skrętka) | Do podłączenia do magistrali |
 
 **Połączenie ESP32 ↔ RS485:** RX = GPIO16, TX = GPIO17, UART 9600 bps, parzystość EVEN (8E1). W konfiguracji nie ma sterowania DE/RE, więc użyj modułu RS485 z automatycznym przełączaniem kierunku.
 
-> **DO UZUPEŁNIENIA przed publikacją:** dokładny typ modułu RS485, miejsce wpięcia na magistrali (zaciski A/B w sterowniku lub module), zasilanie i ewentualny rezystor terminujący. Zdjęcia przytnij tak, by nie pokazywały naklejek z numerami seryjnymi.
+> **Uwaga do połączenia modułu:** pin **RXD modułu łączysz z TX ESP32 (GPIO17)**, a **TXD modułu z RX ESP32 (GPIO16)** (krzyżowo), do tego GND i VCC (zasilanie według opisu modułu). Strona RS485 (zacisk śrubowy A/B) idzie na magistralę.
+
+> **DO UZUPEŁNIENIA przed publikacją:** miejsce wpięcia na magistrali (zaciski A/B w sterowniku lub module), zasilanie i ewentualny rezystor terminujący. Zdjęcia przytnij tak, by nie pokazywały naklejek z numerami seryjnymi.
 
 ## Dodatkowe czujniki i sterowanie (opcjonalne)
 
