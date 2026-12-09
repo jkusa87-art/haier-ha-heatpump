@@ -1,0 +1,31 @@
+# Temperatura zewnętrzna z publicznego API IMGW (dane synoptyczne, bez klucza).
+# Wstaw nazwy DWÓCH najbliższych Ci stacji synoptycznych (małe litery, bez polskich znaków),
+# np. "gdansk", "wroclaw". Lista stacji: https://danepubliczne.imgw.pl/api/data/synop
+# Z tych dwóch odczytów template `Temperatura zewnętrzna (skorygowana)` liczy średnią
+# (heatpump_template.yaml); gdy IMGW nie odpowiada, używa prognozy z weather.forecast_home.
+# Czujnik temperatury w pompie (Tao) zawyża wynik, dlatego do krzywej nie jest używany.
+rest:
+  - resource: https://danepubliczne.imgw.pl/api/data/synop/station/TWOJA_STACJA_1/format/json
+    scan_interval: 900
+    sensor:
+      - name: "IMGW stacja 1 temperatura"
+        unique_id: imgw_stacja_1_temp
+        value_template: "{{ value_json.temperatura | float(none) }}"
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        json_attributes:
+          - data_pomiaru
+          - godzina_pomiaru
+  - resource: https://danepubliczne.imgw.pl/api/data/synop/station/TWOJA_STACJA_2/format/json
+    scan_interval: 900
+    sensor:
+      - name: "IMGW stacja 2 temperatura"
+        unique_id: imgw_stacja_2_temp
+        value_template: "{{ value_json.temperatura | float(none) }}"
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        json_attributes:
+          - data_pomiaru
+          - godzina_pomiaru
