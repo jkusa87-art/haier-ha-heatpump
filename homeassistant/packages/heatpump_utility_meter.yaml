@@ -1,0 +1,53 @@
+# Pakiet Home Assistant: liczniki dobowe/miesieczne/roczne pompy ciepla (utility_meter)
+#
+# To jest PROPOZYCJA definicji. Pakiet heatpump_template.yaml korzysta z sensorow o nazwach
+# sensor.prad_pompy_*_dzis/_miesiac/_rok i sensor.cieplo_pompy_*_dzis/_miesiac/_rok.
+# Jesli masz takie liczniki juz zalozone jako pomocniki w interfejsie HA, POMIN ten plik,
+# zeby nie dublowac encji.
+#
+# Zrodla (sensor.*_licznik) tworzy heatpump_template.yaml (sensory narastajace "Prad pompy ... licznik"
+# oraz "Cieplo pompy ... licznik").
+
+utility_meter:
+  prad_pompy_w_pracy_dzis:
+    source: sensor.prad_pompy_w_pracy_licznik
+    cycle: daily
+  prad_pompy_w_pracy_miesiac:
+    source: sensor.prad_pompy_w_pracy_licznik
+    cycle: monthly
+  prad_pompy_w_pracy_rok:
+    source: sensor.prad_pompy_w_pracy_licznik
+    cycle: yearly
+  cieplo_pompy_dzis:
+    source: sensor.cieplo_pompy_licznik
+    cycle: daily
+  cieplo_pompy_miesiac:
+    source: sensor.cieplo_pompy_licznik
+    cycle: monthly
+  cieplo_pompy_rok:
+    source: sensor.cieplo_pompy_licznik
+    cycle: yearly
+  prad_pompy_cwu_dzis:
+    source: sensor.prad_pompy_cwu_licznik
+    cycle: daily
+  prad_pompy_cwu_miesiac:
+    source: sensor.prad_pompy_cwu_licznik
+    cycle: monthly
+  prad_pompy_co_dzis:
+    source: sensor.prad_pompy_co_licznik
+    cycle: daily
+  prad_pompy_co_miesiac:
+    source: sensor.prad_pompy_co_licznik
+    cycle: monthly
+  cieplo_pompy_cwu_dzis:
+    source: sensor.cieplo_pompy_cwu_licznik
+    cycle: daily
+  cieplo_pompy_cwu_miesiac:
+    source: sensor.cieplo_pompy_cwu_licznik
+    cycle: monthly
+  cieplo_pompy_co_dzis:
+    source: sensor.cieplo_pompy_co_licznik
+    cycle: daily
+  cieplo_pompy_co_miesiac:
+    source: sensor.cieplo_pompy_co_licznik
+    cycle: monthly

@@ -1,0 +1,163 @@
+# Pakiet: krzywa grzewcza (zapis nastawy CO), automatyczne nachylenie i dzienne podbicie
+# Wymagane pomocniki (input_*), czujnik krzywej i inne encje: zob. homeassistant/README.md
+# Wlacz w configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# Powiadomienia: zamien notify.mobile_app_TWOJ_TELEFON na swoja usluge powiadomien.
+# Uwaga: lista stref w automatyzacji "krzywa_auto_nachylenie" (zmienna strefy) to PRZYKLAD - wpisz wlasne
+# trojki (czujnik temperatury, nastawa docelowa, przelacznik AUTO strefy). Progi (0,02 / 0,30-0,50 / 76 Hz) dobrane
+# dla jednej instalacji: dopasuj do swojej pompy i domu.
+
+automation:
+  - id: krzywa_grzewcza_haier
+    alias: Krzywa grzewcza Haier
+    description: Ustawia nastawe CO wg krzywej grzewczej, gdy wlaczony jest przelacznik krzywej.
+    triggers:
+    - trigger: state
+      entity_id: sensor.krzywa_zadana_temperatura_zasilania
+    - trigger: time_pattern
+      minutes: /15
+    conditions:
+    - condition: state
+      entity_id: input_boolean.krzywa_grzewcza_wlaczona
+      state: 'on'
+    - condition: template
+      value_template: '{{ has_value(''sensor.krzywa_zadana_temperatura_zasilania'') and has_value(''number.haier_pompa_haier_nastawa_co'') }}'
+    - condition: template
+      value_template: '{{ (states(''sensor.krzywa_zadana_temperatura_zasilania'') | float - states(''number.haier_pompa_haier_nastawa_co'') | float) | abs >= 1 }}'
+    actions:
+    - action: number.set_value
+      target:
+        entity_id: number.haier_pompa_haier_nastawa_co
+      data:
+        value: '{{ states(''sensor.krzywa_zadana_temperatura_zasilania'') | float }}'
+    mode: single
+  - id: krzywa_auto_nachylenie
+    alias: Krzywa – automatyczne nachylenie wg komfortu
+    description: Co 6 h zmienia nachylenie krzywej o 0,02 w zakresie 0,30–0,50 (min. 24 h od ostatniej zmiany). Obniża, gdy temp. zewn. ≥ −2 °C i wszystkie strefy L1/L2 z AUTO są w ≤0,3 K od celu. Podnosi,
+      gdy ≥2 strefy mają deficyt >1 K, a sprężarka ma zapas (<76 Hz).
+    triggers:
+    - trigger: time_pattern
+      hours: /6
+      minutes: '17'
+    conditions:
+    - condition: state
+      entity_id: input_boolean.krzywa_auto_nachylenie
+      state: 'on'
+    - condition: state
+      entity_id: input_boolean.krzywa_grzewcza_wlaczona
+      state: 'on'
+    - condition: template
+      value_template: '{{ is_number(states(''sensor.temperatura_zewnetrzna_skorygowana'')) and is_number(states(''sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna'')) }}'
+    - condition: template
+      value_template: '{{ (now() - states.input_number.krzywa_nachylenie.last_changed).total_seconds() > 86400 }}'
+    actions:
+    - variables:
+        strefy:
+        - - sensor.strefa_1_temperatura
+          - input_number.strefa_1_temperatura_docelowa
+          - input_boolean.strefa_1_auto
+        - - sensor.strefa_2_temperatura
+          - input_number.strefa_2_temperatura_docelowa
+          - input_boolean.strefa_2_auto
+        - - sensor.strefa_3_temperatura
+          - input_number.strefa_3_temperatura_docelowa
+          - input_boolean.strefa_3_auto
+        out: '{{ states(''sensor.temperatura_zewnetrzna_skorygowana'')|float }}'
+        hz: '{{ states(''sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna'')|float }}'
+        sl: '{{ states(''input_number.krzywa_nachylenie'')|float }}'
+        worst: '{% set ns = namespace(w=-99, n=0, c=0) %}{% for t,n,a in strefy %}{% if is_state(a,''on'') and is_number(states(t)) and is_number(states(n)) %}{% set d = states(n)|float - states(t)|float
+          %}{% set ns.c = ns.c + 1 %}{% if d > ns.w %}{% set ns.w = d %}{% endif %}{% if d > 1.0 %}{% set ns.n = ns.n + 1 %}{% endif %}{% endif %}{% endfor %}{{ ns.w }}'
+        ncold: '{% set ns = namespace(w=-99, n=0, c=0) %}{% for t,n,a in strefy %}{% if is_state(a,''on'') and is_number(states(t)) and is_number(states(n)) %}{% set d = states(n)|float - states(t)|float
+          %}{% set ns.c = ns.c + 1 %}{% if d > ns.w %}{% set ns.w = d %}{% endif %}{% if d > 1.0 %}{% set ns.n = ns.n + 1 %}{% endif %}{% endif %}{% endfor %}{{ ns.n }}'
+        cnt: '{% set ns = namespace(w=-99, n=0, c=0) %}{% for t,n,a in strefy %}{% if is_state(a,''on'') and is_number(states(t)) and is_number(states(n)) %}{% set d = states(n)|float - states(t)|float %}{%
+          set ns.c = ns.c + 1 %}{% if d > ns.w %}{% set ns.w = d %}{% endif %}{% if d > 1.0 %}{% set ns.n = ns.n + 1 %}{% endif %}{% endif %}{% endfor %}{{ ns.c }}'
+    - variables:
+        nowe: '{% if cnt|int > 0 and out >= -2 and worst|float <= 0.3 and sl - 0.02 >= 0.299 %}{{ (sl - 0.02)|round(2) }}{% elif ncold|int >= 2 and hz < 76 and sl + 0.02 <= 0.501 %}{{ (sl + 0.02)|round(2)
+          }}{% else %}{{ sl }}{% endif %}'
+    - condition: template
+      value_template: '{{ nowe|float != sl }}'
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.krzywa_nachylenie
+      data:
+        value: '{{ nowe|float }}'
+    - action: persistent_notification.create
+      data:
+        title: 'Krzywa grzewcza: nachylenie zmienione'
+        message: 'Nachylenie {{ sl }} → {{ nowe }} (temp. zewn. {{ out }} °C, najgorszy deficyt {{ worst|float|round(1) }} K, stref z deficytem >1 K: {{ ncold }}, sprężarka {{ hz }} Hz).'
+    mode: single
+  - id: krzywa_podbicie_dzienne
+    alias: Krzywa – podbicie dzienne (ładowanie jastrychu)
+    description: 'O 10:00 podnosi przesunięcie krzywej zależnie od prognozowanego minimum najbliższej nocy (min z dziś i jutro): > −2 °C: 0, −2…−5: +1,0 K, −5…−8: +1,5 K, < −8: +2,0 K (nie więcej niż pomocnik
+      „wartość”). Bez prognozy: +1,0 K gdy na zewnątrz < 3 °C. O 16:00 (i awaryjnie 22:00) cofa dokładnie to, co dodano. Pompa ma w dzień zapas mocy i lepsze COP; w nocy pracuje na limicie.'
+    triggers:
+    - trigger: time
+      at: '10:00:00'
+      id: start
+    - trigger: time
+      at: '16:00:00'
+      id: stop
+    - trigger: time
+      at: '22:00:00'
+      id: stop
+    conditions: []
+    actions:
+    - choose:
+      - conditions:
+        - condition: trigger
+          id: start
+        - condition: state
+          entity_id: input_boolean.krzywa_podbicie_dzienne
+          state: 'on'
+        - condition: state
+          entity_id: input_boolean.krzywa_podbicie_dzienne_aktywne
+          state: 'off'
+        sequence:
+        - action: weather.get_forecasts
+          target:
+            entity_id: weather.forecast_home
+          data:
+            type: daily
+          response_variable: fc
+        - variables:
+            lows: '{{ fc[''weather.forecast_home''].forecast[:2] | map(attribute=''templow'') | reject(''none'') | list }}'
+            out: '{{ states(''sensor.temperatura_zewnetrzna_skorygowana'')|float(0) }}'
+            skala: '{% if lows|length == 0 %}{{ 1.0 if out < 3 else 0 }}{% else %}{% set l = lows|min %}{% if l > -2 %}0{% elif l > -5 %}1.0{% elif l > -8 %}1.5{% else %}2.0{% endif %}{% endif %}'
+            boost: '{{ [skala|float, states(''input_number.krzywa_podbicie_dzienne_wartosc'')|float]|min }}'
+        - condition: template
+          value_template: '{{ boost|float > 0 }}'
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.krzywa_podbicie_dzienne_zastosowane
+          data:
+            value: '{{ boost|float }}'
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.krzywa_przesuniecie_rownolegle
+          data:
+            value: '{{ (states(''input_number.krzywa_przesuniecie_rownolegle'')|float + boost|float)|round(1) }}'
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.krzywa_podbicie_dzienne_aktywne
+      - conditions:
+        - condition: trigger
+          id: stop
+        - condition: state
+          entity_id: input_boolean.krzywa_podbicie_dzienne_aktywne
+          state: 'on'
+        sequence:
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.krzywa_przesuniecie_rownolegle
+          data:
+            value: '{{ (states(''input_number.krzywa_przesuniecie_rownolegle'')|float - states(''input_number.krzywa_podbicie_dzienne_zastosowane'')|float)|round(1) }}'
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.krzywa_podbicie_dzienne_zastosowane
+          data:
+            value: 0
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.krzywa_podbicie_dzienne_aktywne
+    mode: single
