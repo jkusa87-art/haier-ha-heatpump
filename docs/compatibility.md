@@ -14,17 +14,19 @@ Kody funkcji i adresy mogą różnić się między modelami i wersjami oprogramo
 
 | Obszar | Status |
 |---|---|
-| Odczyt temperatur, częstotliwości sprężarki, trybu, błędów | sprawdzone na AU082FYCRA(HW) |
-| Zapis „Nastawy CO” (kod A-02) | sprawdzone, zmienia wartość na pilocie |
-| Zapis „Nastawy CWU” | **niepotwierdzone**: nie zmienia nastawy na pilocie |
-| Tabela kodów funkcji (kategorie A i B) | z dokumentacji sterownika, weryfikowana wybiórczo |
+| Odczyt temperatur, częstotliwości sprężarki, trybu, błędów (rejestry Modbus) | sprawdzone na AU082FYCRA(HW), mapa wg PyHaier |
+| Ciśnienia (Pd/Ps), Thi/Tho, prąd sprężarki | mniej pewne, oznaczone w kodzie jako takie |
+| Zapis „Nastawy CO” (rejestry 101–102) | sprawdzone, zmienia wartość na pilocie |
+| Zapis trybu ECO/QUIET/TURBO (rejestr 201) | zaimplementowany i używany |
+| Zapis „Nastawy CWU” (rejestry 105–106) | zaimplementowany; wpływ na wartość na pilocie **niepotwierdzony** |
+| Kody funkcji menu sterownika (kategorie A i B) | z dokumentacji sterownika, nie są rejestrami Modbus |
 | Tabela czujników NTC | z dokumentacji wariantu AU082FRCRA(HW), **nie** zweryfikowana dla FYCRA |
 | Inne modele Haier (np. inna moc, inny moduł) | niesprawdzone |
 
 ## Jak sprawdzić swój model
 
-1. Zacznij od samego odczytu i porównaj wartości z wyświetlaczem sterownika.
-2. Zmień jedną nastawę na sterowniku i zobacz, który kod funkcji się zmienił.
+1. Zacznij od samego odczytu i porównaj wartości z wyświetlaczem sterownika (przycisk „Zrzut rejestrów”).
+2. Zmień jedną nastawę na sterowniku i zobacz w logu, który rejestr się zmienił.
 3. Zapis włączaj dopiero po potwierdzeniu odczytów.
 
 Masz inny model i potwierdzasz (lub obalasz) któryś wiersz? Otwórz Issue albo Pull Request z modelem, wersją oprogramowania i opisem testu.
