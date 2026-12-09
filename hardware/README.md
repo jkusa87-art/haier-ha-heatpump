@@ -15,7 +15,7 @@
 
 | Część | Uwagi |
 |---|---|
-| ESP32 DevKit (ESP-WROOM-32) | Zasilanie po USB z listwy/zasilacza przy HA |
+| Płytka deweloperska ESP32 38-pin, układ USB CP2102, gniazdo USB-C (ESP-WROOM-32), np. „Płytka deweloperska ESP32 38pin CP2102 USB-C WiFi Bluetooth szeroka 25.4mm”, ok. 27 zł | Zasilanie po USB z zasilacza. Wersja „szeroka” (25,4 mm między rzędami pinów) jest nieco większa od wąskich. Przy pierwszym wgraniu kablem USB może być potrzebny sterownik CP2102 |
 | Moduł RS485 (TTL↔RS485) z automatycznym kierunkiem, np. **„IMZ Moduł konwertera TTL na RS485 – interfejs UART do RS485”** (niebieska płytka z zaciskiem śrubowym po stronie RS485 i wtykiem 4-pin po stronie TTL, kabelek w zestawie, ok. 10 zł) | W konfiguracji brak sterowania DE/RE, więc moduł musi sam przełączać kierunek. Opisy pinów TTL na płytce: GND, RXD, TXD, VCC |
 | Przewód 2-żyłowy (skrętka) | Do podłączenia do magistrali |
 
