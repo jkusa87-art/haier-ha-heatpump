@@ -8,6 +8,8 @@ Sterowanie i monitoring pompy ciepła **Haier** z poziomu **Home Assistanta**, b
 
 > ⚠️ **Uwaga.** Zapis na magistralę pompy może rozregulować urządzenie lub unieważnić gwarancję. Projekt jest udostępniony „tak jak jest”, na własną odpowiedzialność. Zacznij od samego odczytu, zapis włączaj dopiero, gdy rozumiesz, co robi dany kod funkcji.
 
+> 🚀 **Jesteś początkujący?** Zacznij od przewodnika krok po kroku: **[`docs/start-here.md`](docs/start-here.md)**. Tłumaczy prostym językiem, co kupić, jak podłączyć i w jakiej kolejności uruchamiać.
+
 ## Co to jest
 
 Pompa Haier ma sterownik przewodowy (YR-E27), ale **nie ma krzywej grzewczej**: temperaturę zasilania ustawia się ręcznie z pilota. Ten projekt:
@@ -32,7 +34,7 @@ Dla osób z pompą z rodziny Haier AU…FYCRA / ATW-A01 (lub pokrewną), które 
 | [`protocol/`](protocol/modbus-registers.md) | Mapa rejestrów Modbus RTU, opis ramek i zapisu, kody funkcji menu sterownika (dodatek) |
 | [`esphome/`](esphome/README.md) | Pełna konfiguracja ESPHome `haier-pompa.yaml` (z `!secret`, bez danych domowych) |
 | [`homeassistant/`](homeassistant/README.md) | Gotowe pakiety YAML (krzywa, tryby, strefy, COP), lista encji i logika |
-| [`docs/`](docs/lessons-learned.md) | Zgodność modeli, wnioski z testów, pułapki, lista kontrolna prywatności |
+| [`docs/`](docs/start-here.md) | **Przewodnik dla początkujących**, zgodność modeli, wnioski z testów, pułapki, lista kontrolna prywatności |
 
 ## Architektura w skrócie
 
