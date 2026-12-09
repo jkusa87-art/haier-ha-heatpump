@@ -138,7 +138,7 @@ More about the logic: [`homeassistant/logic.md`](../homeassistant/logic.md) (Pol
 
 - `heatpump_template.yaml` calculates **heat output** and **COP** (it needs a measurement of the pump's electricity use and a flow value).
 - `heatpump_utility_meter.yaml` is a proposal for daily/monthly/yearly counters. Adapt the entity names to your meters.
-- COP from an estimated flow is **indicative**, not laboratory-grade.
+- COP from an estimated flow is **indicative**, not laboratory-grade. Exact formulas, error sources and calibration: [`cop.md`](cop.md) (Polish).
 
 After a few days of running it is worth building a second dashboard with daily statistics: electricity use and heat, heating degree-hours, outdoor temperature, **flow temperature per the curve vs actual (Two)**, room comfort and compressor frequency. It lets you compare settings: change **one thing at a time** and keep it for at least 3 days.
 

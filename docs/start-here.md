@@ -142,7 +142,7 @@ Po kilku dniach działania warto zrobić drugi panel ze statystykami dobowymi: z
 
 - `heatpump_template.yaml` liczy **moc cieplną** i **COP** (potrzebuje pomiaru zużycia prądu pompy i wartości przepływu).
 - `heatpump_utility_meter.yaml` to propozycja liczników dobowych/miesięcznych/rocznych. Dostosuj nazwy encji do swoich liczników.
-- COP z estymaty przepływu jest **orientacyjny**, nie laboratoryjny.
+- COP z estymaty przepływu jest **orientacyjny**, nie laboratoryjny. Dokładne wzory, źródła błędu i sposób kalibracji: [`cop.md`](cop.md).
 
 ## 9. Rozwiązywanie problemów
 
