@@ -45,5 +45,5 @@ Jeśli w zbiorniku jest grzałka niepołączona ze sterownikiem pompy, można j�
 ## 6. COP i ciepło
 
 - COP = moc cieplna ÷ moc elektryczna pompy ciepła.
-- Moc cieplna ≈ przepływ × ciepło właściwe × ΔT (Two−Twi). Bez przepływomierza przepływ da się **oszacować** z poboru pompy obiegowej w stałym trybie pracy (np. LCP). To przybliżenie, nie pomiar.
+- Moc cieplna ≈ przepływ × ciepło właściwe × ΔT (Two−Twi). Bez przepływomierza przepływ da się **oszacować** z poboru pompy obiegowej w stałym trybie pracy (np. LCP). To przybliżenie, nie pomiar. Szczegóły i kalibracja: [`../docs/cop.md`](../docs/cop.md).
 - Porównuj COP w tych samych przedziałach temperatury zewnętrznej, osobno dla każdego trybu.
