@@ -53,9 +53,9 @@ Dla stref (pakiet przykładowy): dla każdej strefy `input_number.*_temperatura_
 |---|---|
 | `sensor.krzywa_zadana_temperatura_zasilania` | Docelowa temperatura zasilania z krzywej (wejście dla automatyzacji `krzywa_grzewcza_haier`) |
 
-> Definicja tego czujnika jest w `packages/heatpump_curve_sensor.yaml`. Wymaga jeszcze `sensor.temperatura_zewnetrzna_skorygowana` (temperatura zewnętrzna po korekcie, np. z IMGW), `sensor.krzywa_temperatura_odniesienia` (definicja w `packages/heatpump_curve_reference.yaml`: najwyższa temperatura docelowa spośród stref z otwartym zaworem; lista stref do dostosowania) oraz `input_number.krzywa_temperatura_zadana_w_pomieszczeniach`.
+> Definicja tego czujnika jest w `packages/heatpump_curve_sensor.yaml`. Wymaga jeszcze `sensor.temperatura_zewnetrzna_skorygowana` (średnia z dwóch stacji IMGW, definicja w `heatpump_template.yaml`), `sensor.krzywa_temperatura_odniesienia` (definicja w `packages/heatpump_curve_reference.yaml`: najwyższa temperatura docelowa spośród stref z otwartym zaworem; lista stref do dostosowania) oraz `input_number.krzywa_temperatura_zadana_w_pomieszczeniach`.
 | `weather.forecast_home` | Prognoza (dla podbicia dziennego) |
-| `sensor.imgw_stacja_1_temperatura`, `sensor.imgw_stacja_2_temperatura` | Dwie najbliższe stacje IMGW |
+| `sensor.imgw_stacja_1_temperatura`, `sensor.imgw_stacja_2_temperatura` | Dwie najbliższe stacje IMGW; definicja w `packages/heatpump_imgw.yaml` (wpisz nazwy swoich stacji) |
 | Licznik energii pompy (moc i energia) | Do COP |
 | Gniazdko z pomiarem mocy pompy obiegowej | Do szacowania przepływu |
 
