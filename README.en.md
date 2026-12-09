@@ -1,5 +1,7 @@
 # haier-ha-heatpump
 
+<p align="center"><img src="docs/img/baner-facebook.png" alt="Haier heat pump in Home Assistant" width="720"></p>
+
 🇵🇱 [Polski](README.md) | 🇬🇧 **English**
 
 Control and monitor a **Haier** heat pump from **Home Assistant**, with no cloud and without replacing the controller.
