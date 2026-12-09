@@ -65,4 +65,31 @@ Zapis do rejestrów 101–106 to jedna ramka funkcji `0x10` (6 rejestrów) **zbu
 | Nastawa CWU | rejestr 105: bajt wysoki = `0x02`; rejestr 106: bajt wysoki = nowa nastawa × 2 |
 | Tryb pracy | rejestr 201 = 0/1/2, funkcja `0x10` lub `0x06` (kolejne próby naprzemiennie) |
 
+### Znane zastrzeżenie: kody operacji
+
+Bajt wysoki rejestru 101 (i 105) to **kod operacji**, który mówi pompie, jakie pole w ramce ma potraktować jako nowe. Jedna z osób analizujących protokół (uwaga z grupy użytkowników pomp Haier, **niezweryfikowana** na mojej pompie) opisuje, że w implementacji HaierPi używane są co najmniej takie kody dla rejestru 101, a pilot nie zawsze wysyła `0x04`:
+
+| Kod (R101, bajt wysoki) | Funkcja w HaierPi | Znaczenie |
+|---|---|---|
+| `0x01` | `sendSystemCommand()` | System wł./wył. |
+| `0x04` | `sendHeatTempCommand()` | nastawa CO (dla grzania i chłodzenia) |
+| `0x08` | `sendCompensationCommand()` | kompensacja CH_Comp |
+| `0x86` | `sendStateCommand()` | tryb Heat/Cool/Tank i temperatura aktywnego trybu |
+
+Układ pól ramki wg tej samej analizy:
+
+| Rejestr | Zawartość |
+|---|---|
+| 101 | kod operacji A + bajt stanu (System/Heat/Cool/Tank) |
+| 102 | CH_Set × 2 + CH_Comp |
+| 103 | nieznane |
+| 104 | wypełniacz + „byte10” |
+| 105 | kod operacji B + DHW_Max |
+| 106 | DHW_Set × 2 + DHW_Comp |
+| 201 | tryb Eco / Quiet / Turbo |
+
+W ramkach **odbieranych** pole kodu operacji ma być zawsze `0xFF`.
+
+**Co to znaczy dla tego projektu:** wysyłam wyłącznie `0x04` (CO) i `0x02` (CWU), zgodnie z PyHaier. Na moim modelu pompa przyjmuje te zapisy, a odczyt zwrotny potwierdza zmianę nastawy. Nie wiem jednak, czy pilot YR-E27 używa dokładnie tych samych kodów, ani czy pompa nie traktuje czegoś dodatkowo. Dlatego zapis uznaję za **działający, ale nie w pełni zweryfikowany względem pilota**. Najlepszym sposobem rozstrzygnięcia jest podsłuchanie ramki, którą pilot sam wysyła przy zmianie nastawy (ESP już podsłuchuje magistralę) i porównanie jej z ramką z tego projektu. Jeśli to zrobisz, napisz w zgłoszeniu (Issues).
+
 Szczegóły i zabezpieczenia w [`frames.md`](frames.md). Poprawność zapisu potwierdza odczyt zwrotny: ESP czeka, aż w odczytanym rejestrze pojawi się żądana wartość.

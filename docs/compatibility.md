@@ -23,6 +23,11 @@ Kody funkcji i adresy mogą różnić się między modelami i wersjami oprogramo
 | Tabela czujników NTC | z dokumentacji wariantu AU082FRCRA(HW), **nie** zweryfikowana dla FYCRA |
 | Inne modele Haier (np. inna moc, inny moduł) | niesprawdzone |
 
+## Otwarte pytania
+
+- **Kody operacji przy zapisie.** Projekt wysyła `0x04` (CO) i `0x02` (CWU) w rejestrach 101 i 105. Użytkownicy zgłaszają, że pilot może używać także innych kodów (np. `0x86` dla stanu i temperatury aktywnego trybu). Zapis działa na AU082FYCRA(HW) z odczytem zwrotnym, ale nie porównano ramek z ramkami pilota. Opis w [`../protocol/modbus-registers.md`](../protocol/modbus-registers.md).
+- **Wpływ zapisu CWU na wartość na pilocie** nie jest potwierdzony.
+
 ## Jak sprawdzić swój model
 
 1. Zacznij od samego odczytu i porównaj wartości z wyświetlaczem sterownika (przycisk „Zrzut rejestrów”).
