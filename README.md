@@ -1,5 +1,7 @@
 # haier-ha-heatpump
 
+<p align="center"><img src="docs/img/baner-facebook.png" alt="Pompa ciepła Haier w Home Assistant" width="720"></p>
+
 🇵🇱 **Polski** | 🇬🇧 [English](README.en.md)
 
 
