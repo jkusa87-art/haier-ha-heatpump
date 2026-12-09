@@ -1,0 +1,338 @@
+# Pakiet Home Assistant: sensory wyliczane dla pompy ciepla Haier (COP, moc cieplna, liczniki)
+#
+# Wlacz w configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+#
+# WYMAGANIA (dopasuj nazwy do wlasnej instalacji):
+#  1. ESPHome haier-pompa.yaml z tego repo. Encje ESPHome maja prefiks sensor.haier_pompa_haier_...
+#     (jesli urzadzenie jest przypisane do obszaru, HA moze dodac jego nazwe na poczatku id).
+#  2. Licznik energii pompy ciepla z moca w kW (tu: sensor.pompa_ciepla_zamel_liw_01_pompa_ciepla_moc_z_licznika)
+#     oraz skumulowana energia (tu: sensor.zamel_liw_01_pompa_ciepla_value).
+#  3. Pomocnik input_number.przeplyw_c_o_l_min (przeplyw obiegu c.o. w l/min) do szacowania mocy cieplnej.
+#  4. Gniazdko z pomiarem mocy pompy obiegowej (tu: sensor.pompa_ibo_moc) do szacowania przeplywu.
+#  5. Liczniki utility_meter (dzien/miesiac/rok): sensor.prad_pompy_w_pracy_*, sensor.cieplo_pompy_*,
+#     sensor.prad_pompy_cwu_*, sensor.prad_pompy_co_*, sensor.cieplo_pompy_cwu_*, sensor.cieplo_pompy_co_*.
+#  6. Temperatura zewnetrzna: dwie stacje IMGW (sensor.imgw_stacja_1_temperatura, sensor.imgw_stacja_2_temperatura)
+#     i weather.forecast_home jako zapas. Wybierz stacje najblizej siebie.
+#  7. Opcjonalnie (sekcja "Dom"): falownik PV (sensor.inverter_pv_produkcja_dzis) i licznik dwukierunkowy.
+#
+# Uwaga: wzor na przeplyw z mocy pompy obiegowej (sensor "Pompa IBO przeplyw szac.") jest skalibrowany
+# dla pompy IBO MAGI 2 25-80/180. Przy innej pompie dobierz wlasne wspolczynniki.
+# Przeplyw i moc cieplna to SZACUNKI, nie pomiar.
+
+template:
+  - sensor:
+      - name: "Moc cieplna pompy (szac.)"
+        unique_id: moc_cieplna_pompy_szac
+        unit_of_measurement: "kW"
+        device_class: power
+        state_class: measurement
+        icon: mdi:fire
+        availability: "{{ states('sensor.haier_pompa_haier_woda_wyjscie_two') | is_number and states('sensor.haier_pompa_haier_woda_wejscie_twi') | is_number and states('input_number.przeplyw_c_o_l_min') | is_number }}"
+        state: "{% set dt = states('sensor.haier_pompa_haier_woda_wyjscie_two') | float(0) - states('sensor.haier_pompa_haier_woda_wejscie_twi') | float(0) %}{% if states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | float(0) > 0 and dt > 0 %}{{ (states('input_number.przeplyw_c_o_l_min') | float(0) / 60 * 4.186 * dt) | round(2) }}{% else %}0{% endif %}"
+      - name: "COP pompy ciepła (szac.)"
+        unique_id: cop_pompy_ciepla_szac
+        unit_of_measurement: "COP"
+        state_class: measurement
+        icon: mdi:gauge
+        availability: "{{ states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | float(0) > 0 and states('sensor.pompa_ciepla_zamel_liw_01_pompa_ciepla_moc_z_licznika') | float(0) > 0.3 and states('sensor.moc_cieplna_pompy_szac') | is_number }}"
+        state: "{{ (states('sensor.moc_cieplna_pompy_szac') | float(0) / states('sensor.pompa_ciepla_zamel_liw_01_pompa_ciepla_moc_z_licznika') | float(1)) | round(2) }}"
+  - sensor:
+      - name: "Temperatura zewnętrzna (skorygowana)"
+        unique_id: temp_zewn_skorygowana
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ state_attr('weather.forecast_home','temperature') is number or states('sensor.imgw_stacja_1_temperatura') | is_number or states('sensor.imgw_stacja_2_temperatura') | is_number }}"
+        state: >
+          {% set v = [states('sensor.imgw_stacja_1_temperatura'), states('sensor.imgw_stacja_2_temperatura')] | select('is_number') | map('float') | list %}
+          {% if v | length > 0 %}{{ (v | sum / v | length) | round(1) }}{% else %}{{ state_attr('weather.forecast_home','temperature') | float }}{% endif %}
+  - sensor:
+      - name: "Temperatura zewnętrzna wg prognozy"
+        unique_id: temp_zewn_prognoza
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: "{{ state_attr('weather.forecast_home','temperature') is number }}"
+        state: "{{ state_attr('weather.forecast_home','temperature') }}"
+      - name: "Różnica: pompa vs prognoza"
+        unique_id: temp_zewn_roznica
+        unit_of_measurement: "°C"
+        state_class: measurement
+        availability: "{{ states('sensor.temperatura_zewnetrzna_skorygowana') | is_number and states('sensor.temperatura_zewnetrzna_wg_prognozy') | is_number }}"
+        state: "{{ (states('sensor.temperatura_zewnetrzna_skorygowana') | float - states('sensor.temperatura_zewnetrzna_wg_prognozy') | float) | round(1) }}"
+  - sensor:
+      - name: "Dom zużycie dziś"
+        unique_id: dom_zuzycie_dzis
+        unit_of_measurement: "kWh"
+        device_class: energy
+        icon: mdi:home-lightning-bolt
+        availability: "{{ states('sensor.pompa_ciepla_zamel_mew_01_pobrane_z_sieci_dzis') | is_number and states('sensor.pompa_ciepla_zamel_mew_01_oddane_do_sieci_dzis') | is_number }}"
+        state: "{{ (states('sensor.inverter_pv_produkcja_dzis') | float(0) + states('sensor.pompa_ciepla_zamel_mew_01_pobrane_z_sieci_dzis') | float - states('sensor.pompa_ciepla_zamel_mew_01_oddane_do_sieci_dzis') | float) | round(2) }}"
+      - name: "Dom bilans energii dziś"
+        unique_id: dom_bilans_dzis
+        unit_of_measurement: "kWh"
+        device_class: energy
+        icon: mdi:scale-balance
+        availability: "{{ states('sensor.pompa_ciepla_zamel_mew_01_pobrane_z_sieci_dzis') | is_number and states('sensor.pompa_ciepla_zamel_mew_01_oddane_do_sieci_dzis') | is_number }}"
+        state: "{{ (states('sensor.pompa_ciepla_zamel_mew_01_oddane_do_sieci_dzis') | float - states('sensor.pompa_ciepla_zamel_mew_01_pobrane_z_sieci_dzis') | float) | round(2) }}"
+  - binary_sensor:
+      - name: "Pompa ciepła pracuje"
+        unique_id: hp_pracuje
+        device_class: running
+        availability: "{{ states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | is_number }}"
+        state: "{{ states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | float(0) > 0 }}"
+      - name: "Pompa ciepła grzeje CWU"
+        unique_id: hp_grzeje_cwu
+        device_class: running
+        availability: "{{ states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | is_number }}"
+        state: "{{ states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | float(0) > 0 and states('sensor.haier_pompa_haier_zawor_3_drogowy') == 'CWU' }}"
+      - name: "Pompa ciepła grzeje CO"
+        unique_id: hp_grzeje_co
+        device_class: running
+        availability: "{{ states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | is_number }}"
+        state: "{{ states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | float(0) > 0 and states('sensor.haier_pompa_haier_zawor_3_drogowy') == 'CO' }}"
+  - trigger:
+      - platform: time_pattern
+        minutes: "/1"
+    sensor:
+      - name: "Pompa ciepła pracuje – licznik godzin"
+        unique_id: hp_pracuje_godziny
+        unit_of_measurement: "h"
+        device_class: duration
+        state_class: total_increasing
+        icon: mdi:timer-outline
+        state: "{{ ((this.state | float(0) if this.state | is_number else 0) + (1/60 if is_state('binary_sensor.pompa_ciepla_pracuje','on') else 0)) | round(4) }}"
+  - trigger:
+      - platform: time_pattern
+        minutes: "/1"
+    sensor:
+      - name: "Pompa ciepła grzeje CWU – licznik godzin"
+        unique_id: hp_cwu_godziny
+        unit_of_measurement: "h"
+        device_class: duration
+        state_class: total_increasing
+        icon: mdi:timer-outline
+        state: "{{ ((this.state | float(0) if this.state | is_number else 0) + (1/60 if is_state('binary_sensor.pompa_ciepla_grzeje_cwu','on') else 0)) | round(4) }}"
+  - trigger:
+      - platform: time_pattern
+        minutes: "/1"
+    sensor:
+      - name: "Pompa ciepła grzeje CO – licznik godzin"
+        unique_id: hp_co_godziny
+        unit_of_measurement: "h"
+        device_class: duration
+        state_class: total_increasing
+        icon: mdi:timer-outline
+        state: "{{ ((this.state | float(0) if this.state | is_number else 0) + (1/60 if is_state('binary_sensor.pompa_ciepla_grzeje_co','on') else 0)) | round(4) }}"
+
+  - binary_sensor:
+      - name: "Pompa IBO pracuje"
+        unique_id: hp_ibo
+        state: >
+          {{ is_state('binary_sensor.haier_pompa_haier_pompa_obiegowa_wbudowana','on') and is_state('sensor.haier_pompa_haier_zawor_3_drogowy','CO') }}
+
+  - trigger:
+      - platform: time_pattern
+        minutes: "/1"
+    sensor:
+      - name: "Pompa IBO pracuje – licznik godzin"
+        unique_id: hp_ibo_licznik
+        unit_of_measurement: h
+        device_class: duration
+        state_class: total_increasing
+        state: >
+          {{ ((this.state | float(0) if this.state | is_number else 0) + (1/60 if is_state('binary_sensor.pompa_ibo_pracuje','on') else 0)) | round(4) }}
+
+  - trigger:
+      - platform: time_pattern
+        minutes: "/1"
+    sensor:
+      - name: "Ciepło pompy – licznik"
+        unique_id: cieplo_pompy_licznik
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        state: >
+          {{ ((this.state | float(0) if this.state | is_number else 0) + (((states('sensor.moc_cieplna_pompy_szac') | float(0)) / 60) if states('sensor.haier_pompa_haier_czestotliwosc_sprezarki_aktualna') | float(0) > 0 else 0)) | round(5) }}
+  - sensor:
+      - name: "COP średni – dziś"
+        unique_id: cop_sredni_dzis
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:gauge
+        availability: "{{ states('sensor.prad_pompy_w_pracy_dzis') | float(0) > 0.1 }}"
+        state: "{{ (states('sensor.cieplo_pompy_dzis') | float(0) / states('sensor.prad_pompy_w_pracy_dzis') | float(1)) | round(2) }}"
+      - name: "COP średni – miesiąc"
+        unique_id: cop_sredni_miesiac
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:gauge
+        availability: "{{ states('sensor.prad_pompy_w_pracy_miesiac') | float(0) > 0.1 }}"
+        state: "{{ (states('sensor.cieplo_pompy_miesiac') | float(0) / (states('sensor.prad_pompy_w_pracy_miesiac') | float(1))) | round(2) }}"
+      - name: "COP średni – rok"
+        unique_id: cop_sredni_rok
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:gauge
+        availability: "{{ states('sensor.prad_pompy_w_pracy_rok') | float(0) > 0.1 }}"
+        state: "{{ (states('sensor.cieplo_pompy_rok') | float(0) / (states('sensor.prad_pompy_w_pracy_rok') | float(1))) | round(2) }}"
+
+  - sensor:
+      - name: "Pobór prądu – CWU"
+        unique_id: pobor_pradu_cwu
+        unit_of_measurement: kW
+        device_class: power
+        state_class: measurement
+        state: "{{ (states('sensor.pompa_ciepla_zamel_liw_01_pompa_ciepla_moc_z_licznika') | float(0)) if is_state('binary_sensor.pompa_ciepla_grzeje_cwu','on') else 0 }}"
+      - name: "Pobór prądu – CO"
+        unique_id: pobor_pradu_co
+        unit_of_measurement: kW
+        device_class: power
+        state_class: measurement
+        state: "{{ (states('sensor.pompa_ciepla_zamel_liw_01_pompa_ciepla_moc_z_licznika') | float(0)) if is_state('binary_sensor.pompa_ciepla_grzeje_co','on') else 0 }}"
+      - name: "Moc cieplna – CWU"
+        unique_id: moc_cieplna_cwu
+        unit_of_measurement: kW
+        device_class: power
+        state_class: measurement
+        state: "{{ (states('sensor.moc_cieplna_pompy_szac') | float(0)) if is_state('binary_sensor.pompa_ciepla_grzeje_cwu','on') else 0 }}"
+      - name: "Moc cieplna – CO"
+        unique_id: moc_cieplna_co
+        unit_of_measurement: kW
+        device_class: power
+        state_class: measurement
+        state: "{{ (states('sensor.moc_cieplna_pompy_szac') | float(0)) if is_state('binary_sensor.pompa_ciepla_grzeje_co','on') else 0 }}"
+
+
+  - trigger:
+      - platform: state
+        entity_id: sensor.zamel_liw_01_pompa_ciepla_value
+    condition:
+      - condition: template
+        value_template: "{{ trigger.from_state.state | is_number and trigger.to_state.state | is_number }}"
+    sensor:
+      - name: "Prąd pompy w pracy – licznik"
+        unique_id: prad_pompy_w_pracy_licznik
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        state: >
+          {% set d = trigger.to_state.state | float(0) - trigger.from_state.state | float(0) %}{% set d = d if 0 <= d < 5 else 0 %}{{ ((this.state | float(0) if this.state | is_number else 0) + (d if is_state('binary_sensor.pompa_ciepla_pracuje','on') else 0)) | round(4) }}
+      - name: "Prąd pompy – CWU – licznik"
+        unique_id: prad_cwu_licznik
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        state: >
+          {% set d = trigger.to_state.state | float(0) - trigger.from_state.state | float(0) %}{% set d = d if 0 <= d < 5 else 0 %}{{ ((this.state | float(0) if this.state | is_number else 0) + (d if is_state('binary_sensor.pompa_ciepla_grzeje_cwu','on') else 0)) | round(4) }}
+      - name: "Prąd pompy – CO – licznik"
+        unique_id: prad_co_licznik
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        state: >
+          {% set d = trigger.to_state.state | float(0) - trigger.from_state.state | float(0) %}{% set d = d if 0 <= d < 5 else 0 %}{{ ((this.state | float(0) if this.state | is_number else 0) + (d if is_state('binary_sensor.pompa_ciepla_grzeje_co','on') else 0)) | round(4) }}
+
+  - sensor:
+      - name: "Udział pompy ciepła w zużyciu domu – dziś"
+        unique_id: pompa_udzial_dom_dzis
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:percent
+        availability: "{{ states('sensor.pompa_ciepla_zamel_liw_01_pompa_ciepla_zuzycie_pradu_dzis') | is_number and states('sensor.pompa_ciepla_zamel_mew_01_pobrane_z_sieci_dzis') | is_number and states('sensor.pompa_ciepla_zamel_mew_01_oddane_do_sieci_dzis') | is_number and ((states('sensor.inverter_pv_produkcja_dzis') | float(0)) + states('sensor.pompa_ciepla_zamel_mew_01_pobrane_z_sieci_dzis') | float(0) - states('sensor.pompa_ciepla_zamel_mew_01_oddane_do_sieci_dzis') | float(0)) > 1 }}"
+        state: "{{ ((states('sensor.pompa_ciepla_zamel_liw_01_pompa_ciepla_zuzycie_pradu_dzis') | float(0)) / ((states('sensor.inverter_pv_produkcja_dzis') | float(0)) + states('sensor.pompa_ciepla_zamel_mew_01_pobrane_z_sieci_dzis') | float(0) - states('sensor.pompa_ciepla_zamel_mew_01_oddane_do_sieci_dzis') | float(0)) * 100) | round(0) }}"
+
+  - sensor:
+      - name: "Pompa IBO moc (0 gdy stoi)"
+        unique_id: pompa_ibo_moc_zero
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: "{{ true }}"
+        state: "{{ states('sensor.pompa_ibo_moc') | float(0) }}"
+
+  - sensor:
+      - name: "Pompa IBO przepływ szac."
+        unique_id: pompa_ibo_przeplyw_szac
+        unit_of_measurement: "l/min"
+        state_class: measurement
+        icon: mdi:water-pump
+        availability: "{{ is_number(states('sensor.pompa_ibo_moc')) }}"
+        state: >
+          {% set p = states('sensor.pompa_ibo_moc') | float(0) %}
+          {{ ([(p - 18.5) / 18.05 * 1000 / 60, 0] | max) | round(1) }}
+
+  - trigger:
+      - platform: time_pattern
+        minutes: "/1"
+    sensor:
+      - name: "Ciepło pompy – CWU – licznik"
+        unique_id: cieplo_cwu_licznik
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        state: >
+          {{ ((this.state | float(0) if this.state | is_number else 0) + (((states('sensor.moc_cieplna_pompy_szac') | float(0)) / 60) if is_state('binary_sensor.pompa_ciepla_grzeje_cwu','on') else 0)) | round(5) }}
+      - name: "Ciepło pompy – CO – licznik"
+        unique_id: cieplo_co_licznik
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        state: >
+          {{ ((this.state | float(0) if this.state | is_number else 0) + (((states('sensor.moc_cieplna_pompy_szac') | float(0)) / 60) if is_state('binary_sensor.pompa_ciepla_grzeje_co','on') else 0)) | round(5) }}
+
+  - sensor:
+      - name: "COP – CWU (od startu liczników)"
+        unique_id: cop_cwu_od_startu
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:water-boiler
+        availability: "{{ states('sensor.prad_pompy_cwu_licznik') | float(0) > 0.1 and states('sensor.cieplo_pompy_cwu_licznik') | is_number }}"
+        state: "{{ (states('sensor.cieplo_pompy_cwu_licznik') | float(0) / states('sensor.prad_pompy_cwu_licznik') | float(1)) | round(2) }}"
+      - name: "COP – CO (od startu liczników)"
+        unique_id: cop_co_od_startu
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:radiator
+        availability: "{{ states('sensor.prad_pompy_co_licznik') | float(0) > 0.1 and states('sensor.cieplo_pompy_co_licznik') | is_number }}"
+        state: "{{ (states('sensor.cieplo_pompy_co_licznik') | float(0) / states('sensor.prad_pompy_co_licznik') | float(1)) | round(2) }}"
+      - name: "Udział CWU w prądzie pompy (od startu liczników)"
+        unique_id: udzial_cwu_prad_od_startu
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:percent
+        availability: "{{ states('sensor.prad_pompy_w_pracy_licznik') | float(0) > 0.1 }}"
+        state: "{{ (states('sensor.prad_pompy_cwu_licznik') | float(0) / states('sensor.prad_pompy_w_pracy_licznik') | float(1) * 100) | round(0) }}"
+
+  - sensor:
+      - name: "COP – CWU – dziś"
+        unique_id: cop_cwu_dzis
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:water-boiler
+        availability: "{{ states('sensor.cieplo_pompy_cwu_dzis') | is_number and states('sensor.prad_pompy_cwu_dzis') | float(0) > 0.1 }}"
+        state: "{{ (states('sensor.cieplo_pompy_cwu_dzis') | float(0) / states('sensor.prad_pompy_cwu_dzis') | float(1)) | round(2) }}"
+      - name: "COP – CO – dziś"
+        unique_id: cop_co_dzis
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:radiator
+        availability: "{{ states('sensor.cieplo_pompy_co_dzis') | is_number and states('sensor.prad_pompy_co_dzis') | float(0) > 0.1 }}"
+        state: "{{ (states('sensor.cieplo_pompy_co_dzis') | float(0) / states('sensor.prad_pompy_co_dzis') | float(1)) | round(2) }}"
+      - name: "COP – CWU – miesiąc"
+        unique_id: cop_cwu_miesiac
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:water-boiler
+        availability: "{{ states('sensor.cieplo_pompy_cwu_miesiac') | is_number and states('sensor.prad_pompy_cwu_miesiac') | float(0) > 0.1 }}"
+        state: "{{ (states('sensor.cieplo_pompy_cwu_miesiac') | float(0) / states('sensor.prad_pompy_cwu_miesiac') | float(1)) | round(2) }}"
+      - name: "COP – CO – miesiąc"
+        unique_id: cop_co_miesiac
+        unit_of_measurement: COP
+        state_class: measurement
+        icon: mdi:radiator
+        availability: "{{ states('sensor.cieplo_pompy_co_miesiac') | is_number and states('sensor.prad_pompy_co_miesiac') | float(0) > 0.1 }}"
+        state: "{{ (states('sensor.cieplo_pompy_co_miesiac') | float(0) / states('sensor.prad_pompy_co_miesiac') | float(1)) | round(2) }}"
+

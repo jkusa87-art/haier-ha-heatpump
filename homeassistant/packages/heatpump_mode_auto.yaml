@@ -1,0 +1,118 @@
+# Pakiet: automatyczny wybor trybu pompy ECO / QUIET / TURBO wg temperatury zewnetrznej
+# Wymagane pomocniki (input_*), czujnik krzywej i inne encje: zob. homeassistant/README.md
+# Wlacz w configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# Powiadomienia: zamien notify.mobile_app_TWOJ_TELEFON na swoja usluge powiadomien.
+# Tryb jest rejestrem 201 (zapis przez select "Haier - Ustaw tryb" z esphome/haier-pompa.yaml).
+# Progi ustawiasz pomocnikami input_number.haier_auto_quiet_powyzej i haier_auto_turbo_ponizej
+# (przyklad: QUIET od okolo -1 C w gore, TURBO ponizej -10 C, pomiedzy ECO; histereza 2 K, min. 30 min miedzy zmianami).
+# Zmiana trybu z pilota albo reczny wybor w HA wylacza AUTO.
+
+automation:
+  - id: haier_tryb_auto
+    alias: Haier – tryb AUTO wg temperatury zewnętrznej
+    triggers:
+    - trigger: state
+      entity_id: input_boolean.haier_tryb_auto
+      to: 'on'
+      id: wlaczenie
+    - trigger: time_pattern
+      minutes: /10
+      id: cykl
+    conditions:
+    - condition: state
+      entity_id: input_boolean.haier_tryb_auto
+      state: 'on'
+    - condition: template
+      value_template: '{{ is_number(states(''sensor.temperatura_zewnetrzna_skorygowana'')) }}'
+    actions:
+    - variables:
+        t: '{{ states(''sensor.temperatura_zewnetrzna_skorygowana'')|float }}'
+        cur: '{{ states(''input_select.haier_tryb_zadany'') }}'
+        tt: '{{ states(''input_number.haier_auto_turbo_ponizej'')|float }}'
+        tq: '{{ states(''input_number.haier_auto_quiet_powyzej'')|float }}'
+        want: '{% if t <= tt %}TURBO{% elif t >= tq %}QUIET{% elif cur == ''TURBO'' and t < tt + 2 %}TURBO{% elif cur == ''QUIET'' and t > tq - 2 %}QUIET{% else %}ECO{% endif %}'
+    - condition: template
+      value_template: '{{ want != cur and (trigger.id == ''wlaczenie'' or (now() - states.input_select.haier_tryb_zadany.last_changed).total_seconds() > 1800) }}'
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.haier_tryb_zadany
+      data:
+        option: '{{ want }}'
+    mode: single
+  - id: haier_pilnuj_trybu
+    alias: Haier – pilnuj trybu pompy
+    description: Wysyła tryb zadany do pompy; ponawia co 2 min przez 10 min od zmiany.
+    triggers:
+    - trigger: state
+      entity_id: input_select.haier_tryb_zadany
+    - trigger: time_pattern
+      minutes: /2
+    conditions:
+    - condition: template
+      value_template: '{% set pompa = states(''sensor.haier_pompa_haier_tryb_eco_quiet_turbo'') %}{% set sel = states(''select.haier_pompa_haier_ustaw_tryb'') %}{% set cel = states(''input_select.haier_tryb_zadany'')
+        %}{{ cel in [''ECO'',''QUIET'',''TURBO''] and sel not in [''unavailable'',''unknown''] and pompa in [''ECO'',''QUIET'',''TURBO''] and (pompa != cel or sel != cel) }}'
+    actions:
+    - action: select.select_option
+      target:
+        entity_id: select.haier_pompa_haier_ustaw_tryb
+      data:
+        option: '{{ states(''input_select.haier_tryb_zadany'') }}'
+    mode: single
+  - id: haier_pilot_wylacza_auto
+    alias: Haier – zmiana z pilota przechodzi na ręczny
+    triggers:
+    - trigger: state
+      entity_id: sensor.haier_pompa_haier_tryb_eco_quiet_turbo
+      not_from:
+      - unavailable
+      - unknown
+      not_to:
+      - unavailable
+      - unknown
+    conditions:
+    - condition: template
+      value_template: '{{ trigger.from_state is not none and trigger.from_state.state in [''ECO'',''QUIET'',''TURBO''] and trigger.to_state.state in [''ECO'',''QUIET'',''TURBO''] and trigger.to_state.state
+        != states(''input_select.haier_tryb_zadany'') and (now() - states.input_select.haier_tryb_zadany.last_changed).total_seconds() > 180 }}'
+    actions:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.haier_tryb_auto
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.haier_tryb_zadany
+      data:
+        option: '{{ trigger.to_state.state }}'
+    mode: queued
+    max: 5
+  - id: haier_reczny_wybor_wylacza_auto
+    alias: Haier – ręczny wybór w HA wyłącza AUTO
+    triggers:
+    - trigger: state
+      entity_id: input_select.haier_tryb_zadany
+    conditions:
+    - condition: template
+      value_template: '{{ trigger.to_state.context.user_id is not none }}'
+    actions:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.haier_tryb_auto
+    mode: queued
+    max: 5
+  - id: haier_przypomnienie_reczny
+    alias: Haier – przypomnienie o sterowaniu ręcznym
+    description: Powiadomienie, gdy AUTO trybu pompy jest wyłączone ponad 2 h.
+    triggers:
+    - trigger: state
+      entity_id: input_boolean.haier_tryb_auto
+      to: 'off'
+      for:
+        hours: 2
+    conditions: []
+    actions:
+    - action: notify.mobile_app_TWOJ_TELEFON
+      data:
+        title: 'Pompa ciepła: tryb RĘCZNY'
+        message: 'AUTO wyłączone od 2 h. Aktualny tryb: {{ states(''input_select.haier_tryb_zadany'') }}.'
+    mode: single

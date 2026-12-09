@@ -31,7 +31,7 @@ Dla osób z pompą z rodziny Haier AU…FYCRA / ATW-A01 (lub pokrewną), które 
 | [`hardware/`](hardware/README.md) | Lista części, schemat połączeń, uwagi montażowe |
 | [`protocol/`](protocol/modbus-registers.md) | Mapa rejestrów Modbus RTU, opis ramek i zapisu, kody funkcji menu sterownika (dodatek) |
 | [`esphome/`](esphome/README.md) | Pełna konfiguracja ESPHome `haier-pompa.yaml` (z `!secret`, bez danych domowych) |
-| [`homeassistant/`](homeassistant/entities.md) | Lista encji, logika: krzywa, tryby, strefy, COP |
+| [`homeassistant/`](homeassistant/README.md) | Gotowe pakiety YAML (krzywa, tryby, strefy, COP), lista encji i logika |
 | [`docs/`](docs/lessons-learned.md) | Zgodność modeli, wnioski z testów, pułapki, lista kontrolna prywatności |
 
 ## Architektura w skrócie

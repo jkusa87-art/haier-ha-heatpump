@@ -1,0 +1,30 @@
+# Pakiet: alert kodu bledu pompy (z opisem kodow wg dokumentacji sterownika YR-E27)
+# Wymagane pomocniki (input_*), czujnik krzywej i inne encje: zob. homeassistant/README.md
+# Wlacz w configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# Powiadomienia: zamien notify.mobile_app_TWOJ_TELEFON na swoja usluge powiadomien.
+
+automation:
+  - id: alert_pompa_kod_bledu
+    alias: 'Alert: pompa ciepla - kod bledu'
+    description: Powiadomienie, gdy sterownik/pompa zglosi kod bledu (sensor Kod bledu inny niz 0) przez ponad 2 min.
+    triggers:
+    - trigger: numeric_state
+      entity_id: sensor.haier_pompa_haier_kod_bledu
+      above: 0
+      for:
+        minutes: 2
+    conditions: []
+    actions:
+    - variables:
+        k: '{{ states(''sensor.haier_pompa_haier_kod_bledu'') | float(0) | int }}'
+    - action: notify.mobile_app_TWOJ_TELEFON
+      data:
+        title: Pompa ciepla - kod bledu {{ k }}
+        message: '{% set m={1:''czujnik Twi (wlot wody)'',2:''czujnik Two (wylot wody)'',3:''czujnik Thi'',4:''czujnik Tho'',7:''brak komunikacji ze sterownikiem'',10:''zbyt maly przeplyw (3 razy/h = blokada)'',15:''antyzamarzanie'',16:''zbyt
+          wysoka temp. wody'',20:''czujnik Te'',21:''czujnik Ta'',22:''czujnik Ts'',23:''czujnik Td'',28:''czujnik wys. cisnienia'',29:''czujnik nisk. cisnienia'',30:''presostat HPS'',34:''zbyt wysoka temp.
+          tloczenia Td'',35:''zawor 4-drogowy'',38:''zbyt niskie cisnienie Pd'',39:''zbyt niskie Ps / wysoki stopien sprezania'',40:''zbyt wysokie cisnienie Pd'',43:''zbyt wysoka temp. tloczenia Td'',46:''komunikacja
+          z modulem IGBT'',71:''wentylator DC'',75:''zbyt mala roznica cisnien'',82:''prad sprezarki'',83:''ustawienie BM jednostki zewn.'',110:''nadpradowy modul'',111:''sprezarka poza synchronizmem'',117:''nadprad
+          programowy''} %}{{ m.get(k,''nieznany kod (sprawdz instrukcje YR-E27, rozdz. 20)'') }}. Kody 10, 15, 38 i 40 powtarzajace sie 3 razy w godzine blokuja pompe.'
+    mode: single

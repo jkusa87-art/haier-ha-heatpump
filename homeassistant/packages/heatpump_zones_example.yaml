@@ -1,0 +1,163 @@
+# Pakiet: PRZYKLAD sterowania strefami podlogowki przez HA (zawory 230 V na przekaznikach Shelly Gen4)
+#
+# To jest wzor do skopiowania dla kazdej strefy, a nie gotowy zestaw: wszystkie encje (sensor.strefa_1_*, switch.zawor_*,
+# input_*.strefa_1_*) to ATRAPY - zamien na wlasne. Opis dzialania: homeassistant/logic.md, sekcja "Strefy podlogowki".
+# Powiadomienia: zamien notify.mobile_app_TWOJ_TELEFON na swoja usluge.
+
+automation:
+  # 1) Regulacja jednej strefy (histereza 0,3 K, min. 3 min miedzy przelaczeniami, brak czujnika = zawor zamkniety)
+  - id: podlogowka_strefa_1
+    alias: Podłogówka – strefa 1 (zawór)
+    description: Otwiera zawór, gdy temperatura < cel − 0,3 °C, zamyka gdy ≥ cel + 0,3 °C. Tylko gdy AUTO strefy jest włączone.
+    triggers:
+      - trigger: state
+        entity_id:
+          - sensor.strefa_1_temperatura
+          - input_number.strefa_1_temperatura_docelowa
+      - trigger: time_pattern
+        minutes: /1
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: input_boolean.strefa_1_auto
+        to: 'on'
+    conditions:
+      - condition: state
+        entity_id: input_boolean.strefa_1_auto
+        state: 'on'
+    actions:
+      - choose:
+          - conditions:    # brak czujnika lub nastawy: zamknij zawor
+              - condition: template
+                value_template: "{{ not has_value('sensor.strefa_1_temperatura') or not has_value('input_number.strefa_1_temperatura_docelowa') }}"
+              - condition: state
+                entity_id: switch.zawor_strefa_1
+                state: 'on'
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.zawor_strefa_1
+          - conditions:    # za zimno: otworz (min. 3 min od ostatniej zmiany)
+              - condition: template
+                value_template: >-
+                  {{ has_value('sensor.strefa_1_temperatura') and has_value('input_number.strefa_1_temperatura_docelowa')
+                     and states('sensor.strefa_1_temperatura')|float < states('input_number.strefa_1_temperatura_docelowa')|float - 0.3
+                     and is_state('switch.zawor_strefa_1','off')
+                     and (now() - states.switch.zawor_strefa_1.last_changed).total_seconds() > 180 }}
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.zawor_strefa_1
+          - conditions:    # osiagnieto cel: zamknij
+              - condition: template
+                value_template: >-
+                  {{ has_value('sensor.strefa_1_temperatura') and has_value('input_number.strefa_1_temperatura_docelowa')
+                     and states('sensor.strefa_1_temperatura')|float >= states('input_number.strefa_1_temperatura_docelowa')|float + 0.3
+                     and is_state('switch.zawor_strefa_1','on')
+                     and (now() - states.switch.zawor_strefa_1.last_changed).total_seconds() > 180 }}
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.zawor_strefa_1
+    mode: single
+
+  # 2) Sygnal startu pompy: styk bezpradowy (Shelly 1 Gen4) zwarty, gdy otwarty jest KTORYKOLWIEK zawor strefy.
+  #    Wylaczenie z opoznieniem 2 min, bez wylaczania, gdy ktorys zawor jest niedostepny.
+  - id: pompa_sygnal_startu
+    alias: Pompa ciepła – sygnał startu (styk bezprądowy)
+    triggers:
+      - trigger: state
+        entity_id: &zawory
+          - switch.zawor_strefa_1
+          - switch.zawor_strefa_2
+          - switch.zawor_strefa_3
+        to: 'on'
+      - trigger: state
+        entity_id: *zawory
+        to: 'off'
+        for:
+          minutes: 2
+      - trigger: homeassistant
+        event: start
+      - trigger: time_pattern
+        minutes: /5
+    actions:
+      - variables:
+          zawory: ["switch.zawor_strefa_1", "switch.zawor_strefa_2", "switch.zawor_strefa_3"]
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ zawory | select('is_state','on') | list | count > 0 }}"
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.sygnal_startu_pompy
+          - conditions:
+              - condition: template
+                value_template: >-
+                  {{ (zawory | select('is_state','on') | list | count == 0)
+                     and (zawory | select('is_state','unavailable') | list | count == 0)
+                     and ((now() - (expand(zawory) | map(attribute='last_changed') | max)).total_seconds() >= 115) }}
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.sygnal_startu_pompy
+    mode: single
+
+  # 3) Reczne przelaczenie zaworu (z dashboardu / aplikacji, czyli ze zmiana z user_id) wylacza AUTO tej strefy.
+  #    Zmiany wykonane przez automatyke lub urzadzenie sa ignorowane.
+  - id: podlogowka_reczna_zmiana_wylacza_auto
+    alias: Podłogówka – ręczna zmiana zaworu wyłącza AUTO strefy
+    triggers:
+      - trigger: state
+        entity_id:
+          - switch.zawor_strefa_1
+          - switch.zawor_strefa_2
+          - switch.zawor_strefa_3
+        from: ['on', 'off']
+        to: ['on', 'off']
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.to_state.context.user_id is not none }}"
+    actions:
+      - variables:
+          mapa:
+            switch.zawor_strefa_1: input_boolean.strefa_1_auto
+            switch.zawor_strefa_2: input_boolean.strefa_2_auto
+            switch.zawor_strefa_3: input_boolean.strefa_3_auto
+      - action: input_boolean.turn_off
+        target:
+          entity_id: "{{ mapa[trigger.entity_id] }}"
+    mode: queued
+    max: 20
+
+  # 4) Alarm komfortu: strefa o ponad 1 K ponizej nastawy (powiadomienie najwyzej co 6 h)
+  - id: podlogowka_alarm_komfortu
+    alias: Podłogówka – alarm komfortu (strefa za zimna)
+    triggers:
+      - trigger: time_pattern
+        minutes: /30
+    conditions:
+      - condition: template
+        value_template: "{{ this.attributes.last_triggered is none or (now() - this.attributes.last_triggered).total_seconds() > 21600 }}"
+    actions:
+      - variables:
+          strefy:     # (nazwa, czujnik, nastawa)
+            - ["strefa 1", "sensor.strefa_1_temperatura", "input_number.strefa_1_temperatura_docelowa"]
+            - ["strefa 2", "sensor.strefa_2_temperatura", "input_number.strefa_2_temperatura_docelowa"]
+            - ["strefa 3", "sensor.strefa_3_temperatura", "input_number.strefa_3_temperatura_docelowa"]
+          zimne: >-
+            {% set ns = namespace(r=[]) %}
+            {% for n, s, t in strefy %}
+              {% if is_number(states(s)) and is_number(states(t)) and states(s)|float < states(t)|float - 1.0 %}
+                {% set ns.r = ns.r + [n ~ ' ' ~ states(s) ~ ' (cel ' ~ states(t) ~ ')'] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.r | join('; ') }}
+      - condition: template
+        value_template: "{{ zimne | trim != '' }}"
+      - action: notify.mobile_app_TWOJ_TELEFON
+        data:
+          title: "Podłogówka: strefa za zimna"
+          message: "{{ zimne }}"
+    mode: single
