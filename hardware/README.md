@@ -21,6 +21,15 @@
 
 **Połączenie ESP32 ↔ RS485:** RX = GPIO16, TX = GPIO17, UART 9600 bps, parzystość EVEN (8E1). W konfiguracji nie ma sterowania DE/RE, więc użyj modułu RS485 z automatycznym przełączaniem kierunku.
 
+![Schemat połączeń ESP32, modułu RS485 i magistrali](../docs/img/schemat-polaczen.svg)
+
+**Gdzie kupić (przykłady ofert, to nie reklama):**
+
+- Moduł RS485: [IMZ Moduł konwertera TTL na RS485 – interfejs UART do RS485](https://allegro.pl/oferta/imz-modul-konwertera-ttl-na-rs485-interfejs-uart-do-rs485-17346803118) (niebieska płytka z zaciskiem śrubowym i kabelkiem 4-pin, opisy pinów GND / RXD / TXD / VCC).
+- Płytka ESP32: [Płytka deweloperska ESP32 38pin CP2102 USB-C WiFi Bluetooth szeroka 25.4mm](https://allegro.pl/oferta/plytka-deweloperska-esp32-38pin-cp2102-usb-c-wifi-bluetooth-szeroka-25-4mm-17064216056) (czarna płytka z gniazdem USB-C, dwoma przyciskami RST i BOOT oraz modułem ESP-32 z kodem QR).
+
+Oferty z czasem znikają. Szukaj po nazwach: „moduł TTL RS485 UART” i „ESP32 38pin CP2102 USB-C”.
+
 > **Uwaga do połączenia modułu:** pin **RXD modułu łączysz z TX ESP32 (GPIO17)**, a **TXD modułu z RX ESP32 (GPIO16)** (krzyżowo), do tego GND i VCC (zasilanie według opisu modułu). Strona RS485 (zacisk śrubowy A/B) idzie na magistralę.
 
 > **DO UZUPEŁNIENIA przed publikacją:** miejsce wpięcia na magistrali (zaciski A/B w sterowniku lub module), zasilanie i ewentualny rezystor terminujący. Zdjęcia przytnij tak, by nie pokazywały naklejek z numerami seryjnymi.

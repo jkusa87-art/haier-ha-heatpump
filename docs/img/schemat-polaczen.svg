@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" font-family="Arial, Helvetica, sans-serif" font-size="14">
+  <rect width="760" height="360" fill="#ffffff"/>
+  <text x="380" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Połączenia: ESP32, moduł RS485, magistrala pompy</text>
+
+  <!-- ESP32 -->
+  <rect x="30" y="60" width="190" height="250" rx="10" fill="#e8eefc" stroke="#33508f" stroke-width="2"/>
+  <text x="125" y="90" text-anchor="middle" font-weight="bold" fill="#1b2f5e">ESP32</text>
+  <text x="125" y="108" text-anchor="middle" font-size="12" fill="#1b2f5e">(płytka 38-pin)</text>
+  <circle cx="220" cy="140" r="5" fill="#33508f"/><text x="205" y="145" text-anchor="end" fill="#222">3V3 (zasilanie)</text>
+  <circle cx="220" cy="190" r="5" fill="#33508f"/><text x="205" y="195" text-anchor="end" fill="#222">GND</text>
+  <circle cx="220" cy="240" r="5" fill="#33508f"/><text x="205" y="245" text-anchor="end" fill="#222">GPIO17 (TX)</text>
+  <circle cx="220" cy="285" r="5" fill="#33508f"/><text x="205" y="290" text-anchor="end" fill="#222">GPIO16 (RX)</text>
+
+  <!-- RS485 module -->
+  <rect x="330" y="60" width="170" height="250" rx="10" fill="#e6f4ea" stroke="#2f7d46" stroke-width="2"/>
+  <text x="415" y="90" text-anchor="middle" font-weight="bold" fill="#1d5a30">Moduł TTL-RS485</text>
+  <text x="415" y="108" text-anchor="middle" font-size="12" fill="#1d5a30">(automatyczny kierunek)</text>
+  <circle cx="330" cy="140" r="5" fill="#2f7d46"/><text x="345" y="145" fill="#222">VCC</text>
+  <circle cx="330" cy="190" r="5" fill="#2f7d46"/><text x="345" y="195" fill="#222">GND</text>
+  <circle cx="330" cy="240" r="5" fill="#2f7d46"/><text x="345" y="245" fill="#222">RXD</text>
+  <circle cx="330" cy="285" r="5" fill="#2f7d46"/><text x="345" y="290" fill="#222">TXD</text>
+  <circle cx="500" cy="215" r="5" fill="#2f7d46"/><text x="485" y="220" text-anchor="end" fill="#222">A</text>
+  <circle cx="500" cy="265" r="5" fill="#2f7d46"/><text x="485" y="270" text-anchor="end" fill="#222">B</text>
+
+  <!-- Bus -->
+  <rect x="590" y="170" width="150" height="130" rx="10" fill="#fdf0e0" stroke="#b36b00" stroke-width="2"/>
+  <text x="665" y="198" text-anchor="middle" font-weight="bold" fill="#7a4800">Magistrala RS485</text>
+  <text x="665" y="216" text-anchor="middle" font-size="12" fill="#7a4800">pilot YR-E27 ↔ pompa</text>
+  <circle cx="590" cy="215" r="5" fill="#b36b00"/><text x="605" y="248" fill="#222" font-size="13">linia A</text>
+  <circle cx="590" cy="265" r="5" fill="#b36b00"/><text x="605" y="283" fill="#222" font-size="13">linia B</text>
+
+  <!-- wires ESP32 <-> module -->
+  <line x1="225" y1="140" x2="325" y2="140" stroke="#c0392b" stroke-width="3"/>
+  <line x1="225" y1="190" x2="325" y2="190" stroke="#222" stroke-width="3"/>
+  <line x1="225" y1="240" x2="325" y2="285" stroke="#e0a800" stroke-width="3"/>
+  <line x1="225" y1="285" x2="325" y2="240" stroke="#2c6fdb" stroke-width="3"/>
+  <text x="275" y="228" text-anchor="middle" font-size="12" fill="#a00">krzyżowo!</text>
+
+  <!-- wires module <-> bus -->
+  <line x1="505" y1="215" x2="585" y2="215" stroke="#b36b00" stroke-width="3"/>
+  <line x1="505" y1="265" x2="585" y2="265" stroke="#b36b00" stroke-width="3"/>
+
+  <text x="380" y="345" text-anchor="middle" font-size="12" fill="#444">TX ESP32 idzie do RXD modułu, a RX ESP32 do TXD modułu. Prąd z modułu: VCC wg opisu modułu (3,3 V lub 5 V).</text>
+</svg>
