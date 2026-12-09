@@ -65,18 +65,23 @@ Zapis do rejestrów 101–106 to jedna ramka funkcji `0x10` (6 rejestrów) **zbu
 | Nastawa CWU | rejestr 105: bajt wysoki = `0x02`; rejestr 106: bajt wysoki = nowa nastawa × 2 |
 | Tryb pracy | rejestr 201 = 0/1/2, funkcja `0x10` lub `0x06` (kolejne próby naprzemiennie) |
 
-### Znane zastrzeżenie: kody operacji
+### Kody operacji (bajt wysoki rejestrów 101 i 105)
 
-Bajt wysoki rejestru 101 (i 105) to **kod operacji**, który mówi pompie, jakie pole w ramce ma potraktować jako nowe. Jedna z osób analizujących protokół (uwaga z grupy użytkowników pomp Haier, **niezweryfikowana** na mojej pompie) opisuje, że w implementacji HaierPi używane są co najmniej takie kody dla rejestru 101, a pilot nie zawsze wysyła `0x04`:
+Bajt wysoki rejestru 101 (**kod operacji A**) i 105 (**kod operacji B**) mówi pompie, które pole ramki jest nowe. Poniższa tabela pochodzi z niezależnej analizy implementacji HaierPi, opisanej przez jednego z użytkowników pomp Haier (długo używającego jej na własnej instalacji bez problemów). Jest zgodna z tym, co robi ten projekt:
 
-| Kod (R101, bajt wysoki) | Funkcja w HaierPi | Znaczenie |
+| Rejestr | Kod | Znaczenie |
 |---|---|---|
-| `0x01` | `sendSystemCommand()` | System wł./wył. |
-| `0x04` | `sendHeatTempCommand()` | nastawa CO (dla grzania i chłodzenia) |
-| `0x08` | `sendCompensationCommand()` | kompensacja CH_Comp |
-| `0x86` | `sendStateCommand()` | tryb Heat/Cool/Tank i temperatura aktywnego trybu |
+| 101 (kod A) | `0x01` | System wł./wył. |
+| 101 (kod A) | `0x04` | nastawa CO (dla grzania i chłodzenia) |
+| 101 (kod A) | `0x08` | kompensacja CH_Comp |
+| 101 (kod A) | `0x86` | tryb Heat/Cool/Tank + temperatura aktywnego trybu |
+| 105 (kod B) | `0x01` | DHW_Max |
+| 105 (kod B) | `0x02` | nastawa CWU (DHW_Set) |
+| 105 (kod B) | `0x04` | kompensacja DHW_Comp |
 
-Układ pól ramki wg tej samej analizy:
+**Zasada:** jeśli w danej grupie niczego nie zmieniamy, jej kod operacji = `0x00`, a dane przepisujemy z ostatniego odczytu. W ramkach **odbieranych** pole kodu operacji jest zawsze `0xFF`. Tryb Eco / Quiet / Turbo (rejestr 201) jest prosty i zawsze wygląda tak samo.
+
+Układ pól ramki:
 
 | Rejestr | Zawartość |
 |---|---|
@@ -88,8 +93,6 @@ Układ pól ramki wg tej samej analizy:
 | 106 | DHW_Set × 2 + DHW_Comp |
 | 201 | tryb Eco / Quiet / Turbo |
 
-W ramkach **odbieranych** pole kodu operacji ma być zawsze `0xFF`.
-
-**Co to znaczy dla tego projektu:** wysyłam wyłącznie `0x04` (CO) i `0x02` (CWU), zgodnie z PyHaier. Na moim modelu pompa przyjmuje te zapisy, a odczyt zwrotny potwierdza zmianę nastawy. Nie wiem jednak, czy pilot YR-E27 używa dokładnie tych samych kodów, ani czy pompa nie traktuje czegoś dodatkowo. Dlatego zapis uznaję za **działający, ale nie w pełni zweryfikowany względem pilota**. Najlepszym sposobem rozstrzygnięcia jest podsłuchanie ramki, którą pilot sam wysyła przy zmianie nastawy (ESP już podsłuchuje magistralę) i porównanie jej z ramką z tego projektu. Jeśli to zrobisz, napisz w zgłoszeniu (Issues).
+**Co to znaczy dla tego projektu:** nastawa CO używa `0x04` w rejestrze 101 (kod B = `0x00`), nastawa CWU używa `0x02` w rejestrze 105 (kod A = `0x00`), a pozostałe pola są przepisane z odczytu. To jest dokładnie schemat z tabeli. Pilot YR-E27 może dodatkowo używać kodu `0x86` (stan i temperatura aktywnego trybu), którego ten projekt nie wysyła, bo nastawy CO i CWU da się ustawić osobnymi kodami. Pełne porównanie z ramkami wysyłanymi przez sam pilot nadal jest otwarte: jeśli podsłuchasz ramkę pilota przy zmianie nastawy, napisz w zgłoszeniu (Issues).
 
 Szczegóły i zabezpieczenia w [`frames.md`](frames.md). Poprawność zapisu potwierdza odczyt zwrotny: ESP czeka, aż w odczytanym rejestrze pojawi się żądana wartość.

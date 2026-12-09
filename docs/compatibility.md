@@ -25,7 +25,7 @@ Kody funkcji i adresy mogą różnić się między modelami i wersjami oprogramo
 
 ## Otwarte pytania
 
-- **Kody operacji przy zapisie.** Projekt wysyła `0x04` (CO) i `0x02` (CWU) w rejestrach 101 i 105. Użytkownicy zgłaszają, że pilot może używać także innych kodów (np. `0x86` dla stanu i temperatury aktywnego trybu). Zapis działa na AU082FYCRA(HW) z odczytem zwrotnym, ale nie porównano ramek z ramkami pilota. Opis w [`../protocol/modbus-registers.md`](../protocol/modbus-registers.md).
+- **Kody operacji przy zapisie.** Projekt wysyła `0x04` (CO, rejestr 101) i `0x02` (CWU, rejestr 105), a w drugiej grupie `0x00`. Zgadza się to z niezależną analizą HaierPi opisaną w [`../protocol/modbus-registers.md`](../protocol/modbus-registers.md). Nie porównano jeszcze ramek z tymi, które wysyła sam pilot YR-E27 (może używać też `0x86`).
 - **Wpływ zapisu CWU na wartość na pilocie** nie jest potwierdzony.
 
 ## Jak sprawdzić swój model
