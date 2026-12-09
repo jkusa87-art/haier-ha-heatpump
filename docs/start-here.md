@@ -1,5 +1,7 @@
 # Zacznij tutaj: przewodnik krok po kroku (dla początkujących)
 
+🇵🇱 **Polski** | 🇬🇧 [English](start-here.en.md)
+
 Ten przewodnik tłumaczy prostym językiem, **co ten projekt robi, czego potrzebujesz i w jakiej kolejności to uruchomić**. Nie musisz od razu robić wszystkiego. Projekt jest podzielony na etapy, a każdy działa sam i daje własną korzyść.
 
 > ⚠️ **Najpierw bezpieczeństwo.** Podłączasz się do wnętrza pompy ciepła. Jeśli nie czujesz się pewnie z elektryką lub hydrauliką, poproś o pomoc fachowca. Pracę przy zasilaniu 230 V (siłowniki podłogówki, Shelly) powinien robić elektryk. Etap 1 (tylko odczyt) jest najbezpieczniejszy: niczego nie zmienia w pompie. Zapis włączaj dopiero, gdy odczyty się zgadzają. Projekt jest udostępniony „tak jak jest”, na Twoją odpowiedzialność, a ingerencja może wpłynąć na gwarancję.
