@@ -1,0 +1,23 @@
+# Czujnik docelowej temperatury zasilania CO wg krzywej grzewczej.
+# Wzór: T_zas = T_pom + nachylenie * 20 * ((T_pom - T_zewn) / 20) ^ 0.7 + przesunięcie
+# Wynik ograniczony do 25-55 °C i zaokrąglony do 0,5 °C (rozdzielczość nastawy pompy).
+# Wejście dla automatyzacji z heatpump_curve.yaml.
+template:
+  - sensor:
+      - name: "Krzywa - zadana temperatura zasilania"
+        unique_id: krzywa_zadana_temperatura_zasilania
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+        state: >
+          {% if has_value('sensor.temperatura_zewnetrzna_skorygowana') %}
+          {% set out = states('sensor.temperatura_zewnetrzna_skorygowana') | float(0) %}
+          {% set room = states('sensor.krzywa_temperatura_odniesienia')
+                        | float(states('input_number.krzywa_temperatura_zadana_w_pomieszczeniach') | float(23)) %}
+          {% set slope = states('input_number.krzywa_nachylenie') | float(0.4) %}
+          {% set shift = states('input_number.krzywa_przesuniecie_rownolegle') | float(0) %}
+          {% set d = [room - out, 0] | max %}
+          {% set val = room + (slope * 20) * ((d / 20) ** 0.7) + shift %}
+          {% set clamped = [25, [55, val] | min] | max %}
+          {{ ((clamped * 2) | round(0)) / 2 }}
+          {% endif %}
