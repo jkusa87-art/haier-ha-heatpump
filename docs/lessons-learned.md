@@ -5,9 +5,11 @@ Obserwacje z jednej instalacji. Traktuj je jako wskazówki, nie reguły.
 ## Pompa i magistrala
 
 - Czujnik powietrza pompy zawyża temperaturę zewnętrzną. Do krzywej i COP użyj prawdziwej pogody.
-- Nastawa CO zapisana z HA zmienia temperaturę zadaną na pilocie. Zmiana nastawy CWU w tej samej konfiguracji nie zmieniała jej na pilocie.
-- Tryb pracy (ECO/QUIET/TURBO) w HA jest tylko do odczytu. Zmienia się go ze sterownika.
-- Kody `40–FF` są tylko do odczytu. Zapisywać można `00–3F`.
+- Nastawa CO zapisana z HA zmienia temperaturę zadaną na pilocie. Zmiana nastawy CWU w tej samej konfiguracji nie zmieniała jej na pilocie (do wyjaśnienia).
+- Tryb pracy (ECO/QUIET/TURBO) jest rejestrem 201 i da się go zapisać z HA.
+- Zapisy są niezawodne tylko przy parzystości EVEN (8E1). Bez niej pompa może je odrzucać.
+- Zapis jest wysyłany dopiero w ciszy na magistrali i ponawiany do potwierdzenia odczytem, więc zmiana nie jest natychmiastowa.
+- Kody menu sterownika (`00–FF`) to inna numeracja niż rejestry Modbus. Nie myl ich.
 
 ## Pompa obiegowa
 

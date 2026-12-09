@@ -16,10 +16,12 @@
 | Część | Uwagi |
 |---|---|
 | ESP32 DevKit (ESP-WROOM-32) | Zasilanie po USB z listwy/zasilacza przy HA |
-| Moduł RS485 (np. na MAX485 / TTL↔RS485) | Wybierz wersję z automatycznym przełączaniem kierunku albo steruj DE/RE z GPIO |
+| Moduł RS485 (TTL↔RS485) z automatycznym kierunkiem | W konfiguracji brak sterowania DE/RE |
 | Przewód 2-żyłowy (skrętka) | Do podłączenia do magistrali |
 
-> **DO UZUPEŁNIENIA przed publikacją:** dokładny typ modułu RS485, piny ESP32 (TX, RX, DE/RE), miejsce wpięcia na magistrali (zaciski A/B w sterowniku lub module), zasilanie i ewentualny rezystor terminujący. Uzupełnij to z własnego YAML-a i zdjęć montażu. Zdjęcia przytnij tak, by nie pokazywały naklejek z numerami seryjnymi.
+**Połączenie ESP32 ↔ RS485:** RX = GPIO16, TX = GPIO17, UART 9600 bps, parzystość EVEN (8E1). W konfiguracji nie ma sterowania DE/RE, więc użyj modułu RS485 z automatycznym przełączaniem kierunku.
+
+> **DO UZUPEŁNIENIA przed publikacją:** dokładny typ modułu RS485, miejsce wpięcia na magistrali (zaciski A/B w sterowniku lub module), zasilanie i ewentualny rezystor terminujący. Zdjęcia przytnij tak, by nie pokazywały naklejek z numerami seryjnymi.
 
 ## Dodatkowe czujniki i sterowanie (opcjonalne)
 

@@ -4,7 +4,7 @@ Wartości liczbowe to **przykłady z jednej instalacji** (dom ok. 1990 r., ociep
 
 ## 1. Krzywa grzewcza
 
-Pompa sama nie ma krzywej grzewczej. HA liczy docelową temperaturę zasilania z temperatury zewnętrznej i zapisuje ją jako „Nastawę CO”.
+Pompa sama nie ma krzywej grzewczej. HA liczy docelową temperaturę zasilania z temperatury zewnętrznej i zapisuje ją jako „Nastawę CO” (rejestr 102).
 
 - Wejście: **rzeczywista** temperatura zewnętrzna (nie z czujnika pompy).
 - Parametry: nachylenie, przesunięcie równoległe (K), ograniczenia min/max.
@@ -15,7 +15,7 @@ Obserwacje z testów: przesunięcie z −1 K na −2 K nie pogorszyło komfortu.
 
 ## 2. Automatyczny tryb ECO / QUIET / TURBO
 
-Tryb zmienia się ze sterownika, a HA w trybie AUTO dobiera go według temperatury zewnętrznej. Przykładowe progi (do strojenia):
+Tryb pracy jest rejestrem 201 i HA może go zapisać przez encję „Haier - Ustaw tryb”. W trybie AUTO HA dobiera go według temperatury zewnętrznej. Przykładowe progi (do strojenia):
 
 | Temp. zewn. | Tryb |
 |---|---|

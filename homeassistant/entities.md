@@ -1,38 +1,58 @@
 # Encje w Home Assistant
 
-> Identyfikatory encji (`entity_id`) zależą od nazw w Twoim YAML-u ESPHome. W kolumnie „Źródło” podano kod funkcji z [`protocol/function-codes.md`](../protocol/function-codes.md). Przed publikacją dopasuj nazwy do własnego pliku.
+Encje tworzy konfiguracja ESPHome [`esphome/haier-pompa.yaml`](../esphome/haier-pompa.yaml). W HA pojawiają się pod nazwami poniżej (identyfikatory `entity_id` zależą od nazwy urządzenia). Źródło oznacza rejestr Modbus z [`protocol/modbus-registers.md`](../protocol/modbus-registers.md).
 
-## Odczyty z pompy
+## Czujniki temperatury
 
-| Encja (nazwa robocza) | Jednostka | Źródło | Uwagi |
+| Nazwa w HA | Jednostka | Źródło | Uwagi |
 |---|---|---|---|
-| Temperatura wlotu wody (Twi, powrót) | °C | A-53 | |
-| Temperatura wylotu wody (Two, zasilanie) | °C | A-54 | Różnica Two−Twi = ΔT |
-| Temperatura cieczy (Thi) | °C | A-55 | |
-| Temperatura gazu (Tho) | °C | A-56 | |
-| Temperatura powietrza zewn. (Tao) | °C | B-57 | **zawyżona**, nie do krzywej |
-| Temperatura tłoczenia (Td) | °C | B-55 | |
-| Temperatura ssania (Ts) | °C | B-56 | |
-| Częstotliwość sprężarki (rzecz.) | Hz | B-49 | |
-| Częstotliwość sprężarki (docelowa) | Hz | B-48 | |
-| Prąd sprężarki | A | B-5B | |
-| Napięcie DC | V | B-5C | |
-| Obroty wentylatorów 1/2 | obr/min | B-4A/4B | |
-| Otwarcie EEV / PMV | kroki | B-4C / A-51 | |
-| Odszranianie (defrost) | on/off | A-44 / B-42 | |
-| Kod błędu | – | A-45 / B-43 | |
-| Tryb pracy (ECO/QUIET/TURBO) | – | B-40/41 | tylko odczyt |
-| Czas pracy łączny / ciągły | h | A-57/58 | |
+| Haier - Woda wejście (Twi) | °C | 146/147 | powrót |
+| Haier - Woda wyjście (Two) | °C | 146/147 | zasilanie; Two − Twi = ΔT |
+| Haier - Temperatura CWU | °C | 154 | zbiornik c.w.u. |
+| Haier - Temperatura zewnętrzna | °C | 253 (Tao) | **zawyżona**, nie do krzywej |
+| Haier - Thi, Tho | °C | 148/149 | diagnostyczne, mniej pewne |
+| Haier - Temperatura tłoczenia (Td) | °C | 251/252 | diagnostyczny |
+| Haier - Temperatura ssania (Ts) | °C | 251/252 | diagnostyczny |
 
-## Nastawy (zapis)
+## Sprężarka i obieg chłodniczy (diagnostyczne)
 
-| Encja | Zakres | Źródło | Status |
+| Nazwa w HA | Jednostka | Źródło |
+|---|---|---|
+| Haier - Częstotliwość sprężarki (aktualna) | Hz | 244 |
+| Haier - Częstotliwość sprężarki (zadana) | Hz | 243 |
+| Haier - Otwarcie EEV | kroki | 246 |
+| Haier - Ciśnienie wysokie (Pd) i zadane | bar | 247 / 246 |
+| Haier - Ciśnienie niskie (Ps) i zadane | bar | 249 |
+| Haier - Prąd sprężarki | A | 256 |
+| Haier - Kod błędu | – | 141 |
+| Haier - Kompensacja CO (A03), CWU (A0d) | °C | 102 / 106 |
+
+## Stany
+
+| Nazwa w HA | Typ | Źródło |
+|---|---|---|
+| Haier - Stan pracy | tekst (np. „HEAT ON”, „TANK ON”) | 101 |
+| Haier - Tryb (ECO/QUIET/TURBO) | tekst | 201 |
+| Haier - Zawór 3-drogowy | tekst („CO” / „CWU”) | 141 |
+| Haier - Pompa obiegowa (wbudowana) | binarny | 144 |
+| Haier - Grzałka | binarny | 144 |
+| Haier - Odszranianie | binarny | 141 |
+| Haier - Ochrona przeciwzamarzaniowa | binarny | 141 |
+
+## Sterowanie (zapis)
+
+| Nazwa w HA | Typ / zakres | Rejestr | Uwagi |
 |---|---|---|---|
-| Nastawa CO | 25–55 °C | A-02 | działa, zmienia wartość widoczną na pilocie |
-| Nastawa CWU | 25–75 °C | – | zmiana z HA nie zmienia nastawy na pilocie, do wyjaśnienia |
-| ON/OFF | – | A-00 | |
+| Haier - Nastawa CO | liczba 20–55 °C, krok 0,5 | 101 + 102 | zmienia temperaturę zadaną widoczną na pilocie |
+| Haier - Nastawa CWU | liczba 30–55 °C, krok 0,5 | 105 + 106 | zapis zaimplementowany; wpływ na pilot do potwierdzenia |
+| Haier - Ustaw tryb | wybór ECO / QUIET / TURBO | 201 | zapis zaimplementowany, tryb odczytywany zwrotnie |
+| Haier - Zrzut rejestrów | przycisk | – | zrzut wszystkich odczytanych rejestrów do logu |
 
-## Encje wyliczane (szablony i pomocnicy w HA)
+## Diagnostyka urządzenia
+
+Haier - Sygnał Wi-Fi, Haier - Węzeł Wi-Fi (BSSID).
+
+## Encje wyliczane w HA (szablony i pomocnicy)
 
 | Encja | Opis |
 |---|---|

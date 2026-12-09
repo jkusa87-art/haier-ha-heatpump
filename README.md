@@ -12,9 +12,9 @@ Sterowanie i monitoring pompy ciepła **Haier** z poziomu **Home Assistanta**, b
 
 Pompa Haier ma sterownik przewodowy (YR-E27), ale **nie ma krzywej grzewczej**: temperaturę zasilania ustawia się ręcznie z pilota. Ten projekt:
 
-1. podłącza **ESP32 + moduł RS485** do magistrali między sterownikiem a modułem hydraulicznym,
-2. odczytuje temperatury, częstotliwość sprężarki, tryb pracy, błędy i inne parametry,
-3. pozwala z HA zmieniać nastawy (np. „Nastawa CO”),
+1. podłącza **ESP32 + moduł RS485** do magistrali Modbus między sterownikiem a pompą (ESP podsłuchuje ruch, a zapisy wysyła w ciszy na magistrali),
+2. odczytuje temperatury, częstotliwość sprężarki, tryb pracy, błędy i inne parametry z rejestrów Modbus RTU,
+3. pozwala z HA zmieniać nastawy CO i CWU oraz tryb ECO/QUIET/TURBO,
 4. realizuje w HA **krzywą grzewczą** zależną od temperatury zewnętrznej,
 5. automatycznie dobiera tryb pracy (ECO / QUIET / TURBO),
 6. steruje **strefami podłogówki** przez przekaźniki Shelly Gen4,
@@ -29,8 +29,8 @@ Dla osób z pompą z rodziny Haier AU…FYCRA / ATW-A01 (lub pokrewną), które 
 | Katalog | Co znajdziesz |
 |---|---|
 | [`hardware/`](hardware/README.md) | Lista części, schemat połączeń, uwagi montażowe |
-| [`protocol/`](protocol/function-codes.md) | Kody funkcji (kategorie A i B), uwagi o ramkach, sposób zbierania własnych logów |
-| [`esphome/`](esphome/README.md) | Konfiguracja ESPHome (z `!secret`, bez danych domowych) |
+| [`protocol/`](protocol/modbus-registers.md) | Mapa rejestrów Modbus RTU, opis ramek i zapisu, kody funkcji menu sterownika (dodatek) |
+| [`esphome/`](esphome/README.md) | Pełna konfiguracja ESPHome `haier-pompa.yaml` (z `!secret`, bez danych domowych) |
 | [`homeassistant/`](homeassistant/entities.md) | Lista encji, logika: krzywa, tryby, strefy, COP |
 | [`docs/`](docs/lessons-learned.md) | Zgodność modeli, wnioski z testów, pułapki, lista kontrolna prywatności |
 
@@ -52,8 +52,23 @@ Dla osób z pompą z rodziny Haier AU…FYCRA / ATW-A01 (lub pokrewną), które 
 
 ## Podobne projekty
 
-Ten projekt powstał z inspiracją innymi pracami nad pompami Haier. Zajrzyj też do nich: **PyHaier**, **haier-modbus**, **HaierPi**. Różnica tutaj: natywne ESPHome + HA, krzywa grzewcza w HA, sterowanie strefami i raportowanie COP.
+Ten projekt powstał z inspiracją innymi pracami nad pompami Haier. Zajrzyj też do nich: **PyHaier**, **haier-modbus**, **HaierPi**. Mapa rejestrów i zasada budowy ramek zapisu pochodzą z PyHaier (GPL). Różnica tutaj: natywne ESPHome + HA, krzywa grzewcza w HA, sterowanie strefami i raportowanie COP.
+
+## Pochodzenie i podziękowania
+
+Ten projekt opiera się na pracy innych osób i wyraźnie to zaznaczam:
+
+- **PyHaier** (github.com/ktostam/PyHaier, GPL): z tego projektu pochodzi **mapa rejestrów Modbus** pompy oraz **zasada budowy ramek zapisu** (SetCHTemp / SetDHWTemp). To on rozpracował rejestry. Bez niego ten projekt by nie powstał.
+- Dokumentacja sterownika YR-E27 (producent): źródło tabeli kodów funkcji menu, przepisanej tu we własnym układzie.
+- Inne projekty, z których warto skorzystać: **haier-modbus**, **HaierPi**.
+
+**Co jest nowe w tym repozytorium (praca autora):**
+
+- implementacja w ESPHome: parser ramek na ESP32 (synchronizacja, kontrola CRC, łączenie zapytań z odpowiedziami), zapis w ciszy na magistrali z ponawianiem i potwierdzaniem odczytem, watchdog,
+- integracja z Home Assistantem (encje, zakresy nastaw, zrzut rejestrów),
+- krzywa grzewcza w HA, automatyczny tryb ECO/QUIET/TURBO, sterowanie strefami podłogówki, COP i szacunek ciepła,
+- weryfikacja na modelu AU082FYCRA(HW) ze sterownikiem YR-E27 oraz wnioski z testów.
 
 ## Licencja
 
-Kod: MIT (plik `LICENSE`). Dokumentacja: CC BY-SA 4.0. Tabele kodów funkcji pochodzą z ogólnodostępnej dokumentacji producenta i zostały przepisane we własnym układzie. Oryginalnych PDF-ów nie ma w repozytorium.
+Całość repozytorium: **GNU GPL v3.0** (plik `LICENSE`), zgodnie z licencją PyHaier, z którego pochodzi mapa rejestrów. Oryginalnych PDF-ów producenta nie ma w repozytorium.

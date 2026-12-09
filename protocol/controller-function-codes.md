@@ -1,8 +1,10 @@
-# Kody funkcji
+# Kody funkcji sterownika YR-E27 (menu)
+
+> **Uwaga.** To kody funkcji z **menu sterownika** (do odczytu i ustawiania na wyświetlaczu pilota), opisane w dokumentacji producenta. **Nie są** adresami rejestrów Modbus używanymi przez ESP (te są w [`modbus-registers.md`](modbus-registers.md)). Numeracja i zakres wartości mogą się różnić.
 
 Źródło: ogólnodostępna dokumentacja sterownika YR-E27 (rozdz. 19–22), tabele przepisane i uporządkowane na nowo. Nazwy w nawiasach to oryginalne pojęcia z dokumentacji. Kody podane szesnastkowo.
 
-**Dostęp:** kody `00–3F` można zmieniać, `40–FF` są tylko do odczytu (wejście w tryb kodów ze sterownika: podświetlenie włączone + naciśnięcie dwóch klawiszy przez 5 s).
+**Dostęp na sterowniku:** kody `00–3F` można zmieniać, `40–FF` są tylko do odczytu (wejście w tryb kodów: podświetlenie włączone + naciśnięcie dwóch klawiszy przez 5 s).
 
 Oznaczenia: **R** odczyt, **W** zapis.
 
@@ -81,7 +83,7 @@ Oznaczenia: **R** odczyt, **W** zapis.
 
 ## Tryby pracy sprężarki (ze sterownika)
 
-ECO (domyślny) / QUIET / TURBO. Wybiera się je klawiszem SET na sterowniku. W HA tryb można **odczytać** (kod B-41 itp.), a zmiana odbywa się ze sterownika (kwestia do sprawdzenia dla własnego modelu).
+ECO (domyślny) / QUIET / TURBO. Na sterowniku wybiera się je klawiszem SET. Przez Modbus tryb odczytuje się i zapisuje w rejestrze 201 (zob. `modbus-registers.md`).
 
 ## Zakresy nastaw (z dokumentacji sterownika)
 
