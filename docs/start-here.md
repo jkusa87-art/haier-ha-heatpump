@@ -106,6 +106,14 @@ Krzywa liczy **docelową temperaturę wody** z temperatury zewnętrznej i temper
 
 ### 6.2 Jak działa i jak to stroić
 
+**Tak to wygląda w Home Assistancie** (panel zbudowany z tych pakietów). Po lewej przyciski trybów (QUIET / ECO / TURBO / AUTO), włącznik krzywej i nastawy. Po prawej wykres krzywej: niebieska linia to docelowa temperatura wody dla danej temperatury na zewnątrz, a czerwona kropka pokazuje, gdzie jesteś teraz.
+
+![Panel krzywej grzewczej i trybów](img/panel-krzywa-tryby.png)
+
+Niżej na tym samym panelu: temperatura zewnętrzna, docelowa temperatura zasilania z krzywej, rzeczywiste temperatury wody (wyjście Two i wejście Twi), nachylenie i przesunięcie krzywej oraz progi trybu AUTO. Obok jest tabela **COP** (chwilowy, dzienny, miesięczny, roczny).
+
+![Parametry krzywej i COP](img/panel-parametry-cop.png)
+
 Wzór: *temperatura wody = temperatura w domu + nachylenie × 20 × ((różnica temperatur dom–dwór) / 20)^0,7 + przesunięcie*, ograniczone do 25–55 °C.
 
 - **Nachylenie** mówi, jak mocno rośnie temperatura wody, gdy robi się zimno. Dom ciepły i szybko się grzeje: zmniejsz. Dom ciągle wychładza się: zwiększ.
@@ -122,6 +130,11 @@ Więcej o logice: [`homeassistant/logic.md`](../homeassistant/logic.md).
 - **Alerty** (`heatpump_alerts.yaml`): powiadomienie z opisem, gdy pompa zgłosi kod błędu.
 
 ## 8. Etap 5: COP i statystyki
+
+Po kilku dniach działania warto zrobić drugi panel ze statystykami dobowymi: zużycie prądu i ciepło, stopniogodziny grzewcze, temperatura zewnętrzna, **zasilanie wg krzywej vs rzeczywiste (Two)**, komfort w pokojach i częstotliwość sprężarki. Pozwala to porównywać ustawienia: zmieniaj **jedną rzecz naraz** i trzymaj ją co najmniej 3 doby.
+
+![Panel statystyk dobowych](img/panel-statystyki.png)
+
 
 - `heatpump_template.yaml` liczy **moc cieplną** i **COP** (potrzebuje pomiaru zużycia prądu pompy i wartości przepływu).
 - `heatpump_utility_meter.yaml` to propozycja liczników dobowych/miesięcznych/rocznych. Dostosuj nazwy encji do swoich liczników.
