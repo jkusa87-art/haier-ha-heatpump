@@ -14,6 +14,9 @@
 # Zapis nastaw: ramka 0x10 do rej. 101-106 zbudowana z aktualnych odczytow (jak PyHaier SetCHTemp/SetDHWTemp):
 #   nastawa CO:  rej.101 bajt wysoki = 0x04;   nastawa CWU: rej.105 bajt wysoki = 0x02.
 
+substitutions:
+  allow_register_writes: "false" # explicitly set to true only after offline and hardware validation
+
 esphome:
   name: haier-pompa
   friendly_name: haier-pompa
@@ -61,6 +64,10 @@ esphome:
           // Wysylka nastawy: tylko zaraz po pelnej odpowiedzi pompy, gdy magistrala jest cicha.
           // Ramka jak w PyHaier (SetCHTemp / SetDHWTemp), zbudowana z aktualnych rejestrow 101-106.
           auto try_send = [&]() {
+            if (!${allow_register_writes}) {
+              id(sp_pending) = false; id(tk_pending) = false; id(mode_pending) = false;
+              return;
+            }
             if (id(mode_pending)) {
               if (n != 0 || id(uart_haier).available()) return;
               if (millis() - last_try < 2500) return;
@@ -695,6 +702,7 @@ api:
 
 ota:
   - platform: esphome
+    password: !secret ota_password
 
 wifi:
   networks:
