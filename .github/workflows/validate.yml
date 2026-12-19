@@ -1,0 +1,28 @@
+name: Offline configuration checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install PyYAML==6.0.2
+          python tests/check_yaml.py
+      - name: Validate ESPHome with fake secrets (no uploads)
+        run: |
+          cat > esphome/secrets.yaml <<'SECRETS'
+          wifi_ssid: ci-test-only
+          wifi_password: ci-test-only-password
+          api_encryption_key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ota_password: ci-test-only-ota-password
+          ap_password: ci-test-only-ap-password
+          SECRETS
+          docker run --rm -v "$PWD/esphome:/config" ghcr.io/esphome/esphome:2025.11.3 config /config/haier-pompa.yaml
